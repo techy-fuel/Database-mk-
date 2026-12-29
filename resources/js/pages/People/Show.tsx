@@ -27,16 +27,18 @@ type Props = {
     fields: CustomField[];
     options: Options;
     manageable: boolean;
+    merges: { id: number; name: string; number: number; at: string }[];
 };
 type Dialog =
     | { kind: 'student' | 'move' | 'status'; student: Student }
     | { kind: 'addStudent' | 'addJob' | 'addAssociation' | 'archive' | 'removePhoto' }
+    | { kind: 'undo'; merge: number }
     | { kind: 'job'; job: Job }
     | { kind: 'association'; association: Association };
 
 const pick = (blank: Values, from: object): Values => Object.fromEntries(Object.keys(blank).map((k) => [k, text((from as Record<string, unknown>)[k])]));
 
-export default function Show({ person, students, jobs, associations, fields, options, manageable }: Props) {
+export default function Show({ person, students, jobs, associations, fields, options, manageable, merges }: Props) {
     const { t, day, hijri, can, locale } = useApp();
     const [dialog, setDialog] = useState<Dialog | null>(null);
     const url = `/people/${person.id}`;
@@ -189,6 +191,18 @@ export default function Show({ person, students, jobs, associations, fields, opt
                 {addButton('addAssociation', t.addAssociation)}
             </Card>
 
+            {merges.length > 0 && (
+                <Card title={t.mergedFrom}>
+                    <ul className="divide-y divide-[var(--color-border)]">
+                        {merges.map((m) => (
+                            <li key={m.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
+                                <bdi>{m.name}</bdi><span className="muted">#{m.number} · {day(m.at)}</span>
+                                <button type="button" className="link" onClick={() => setDialog({ kind: 'undo', merge: m.id })}>{t.undoMerge}</button>
+                            </li>
+                        ))}
+                    </ul>
+                </Card>
+            )}
             {manageable && can('people.archive') && <button type="button" className="btn btn-danger" onClick={() => setDialog({ kind: 'archive' })}>{t.archive}</button>}
 
             {dialog?.kind === 'addStudent' && (
@@ -242,6 +256,7 @@ export default function Show({ person, students, jobs, associations, fields, opt
                     {(p) => <AssociationFields {...p} options={options} />}
                 </RecordDialog>
             )}
+            <ConfirmDialog open={dialog?.kind === 'undo'} title={t.undoMerge} text={t.undoMergeText} onClose={close} onConfirm={() => dialog?.kind === 'undo' && router.post(`/merges/${dialog.merge}/undo`, {}, { preserveScroll: true, onFinish: close })} />
             <ConfirmDialog open={dialog?.kind === 'archive'} danger title={t.archive} text={t.archiveText} onClose={close} onConfirm={() => router.delete(url)} />
             <ConfirmDialog open={dialog?.kind === 'removePhoto'} danger title={t.removePhoto} text={t.photoText} onClose={close} onConfirm={() => router.delete(`${url}/photo`, { preserveScroll: true, onFinish: close })} />
         </AppLayout>

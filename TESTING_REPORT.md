@@ -1,5 +1,23 @@
 # Testing Report
 
+## Phase 3, 2026-12-29
+
+| Check | Result |
+|---|---|
+| Automated tests, MySQL 8.0, PHP 8.3 | 139 passed, 1,622 assertions |
+| Automated tests, MySQL 8.0, PHP 8.4 | Run on GitHub for every push; see the Actions tab |
+| Three browser journeys in Chromium with a real background worker | All 67 checks passed |
+| File with 5,000 invented rows | Checked in 26 s, imported in 93 s: 4,899 added, 100 to correct, 1 possible duplicate, none lost |
+| Duplicate search and full export with 4,900 people | 0.4 s and 1.2 s |
+| TypeScript check, build, code style | Passed |
+| Known vulnerabilities (`composer audit`, `npm audit`) | None |
+
+**Covered:** headings below a title line; Urdu and English headings; damaged phone numbers; impossible and unclear dates; unknown places; unreadable, disguised and wrongly encoded files; duplicates within a file and against saved people; relatives sharing a number; updating without overwriting; graduates, teachers, connections; approval; an import that stopped halfway; a department's limits; formulas in reports and exports; merging, undoing, and chains of merges.
+
+**Defects found and fixed:** correcting a row lost its "looks like row" warning; PHP's default upload limit would have refused files over 2 MB.
+
+**Not tested:** real department spreadsheets, Firefox and Safari, screen readers, a real server.
+
 ## Phase 2, 2026-12-29
 
 | Check | Result |

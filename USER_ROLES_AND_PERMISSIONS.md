@@ -19,6 +19,10 @@ Two things decide access:
 | `people.manage` | Add and change people in scope | Yes | Yes | |
 | `people.archive` | Archive and restore people | Yes | | |
 | `employment.private` | Previous service and confidential notes | Yes | | |
+| `imports.create` | Upload and check files, send them for approval | Yes | | |
+| `imports.approve` | Approve an import, which saves people | Yes | | |
+| `people.merge` | Find, compare and merge duplicates, undo a merge | Yes | | |
+| `people.export` | Export the people list to Excel | Yes | | |
 | `people.view-all` | Lift the scope limit | Yes | | |
 
 These are starting values. Administrators can change the last two roles and add new ones. The media team has only the dashboard and their own account until the communication module exists. Each later phase adds its own permissions.
@@ -39,6 +43,16 @@ These are starting values. Administrators can change the last two roles and add 
 - A department may change a person only while a current record is in its scope. After a transfer it can still look, not edit.
 - Users can place people only within their own scope, so transfers to another department are done by an administrator.
 - As decided on 2026-12-29, contacts and photos of female students have no extra restriction: anyone who may view the person sees them.
+
+## Imports, duplicates and exports
+
+- An import places people only where its **uploader** may place them, whoever approves it.
+- Users see only their own uploads. An approver who sees every department sees all uploads.
+- Someone with both import permissions may approve their own upload.
+- If a row resembles someone in another department, the uploader is told that such a person exists, not who. An administrator decides.
+- When a department adds someone by hand who resembles a person elsewhere, nothing is shown to the department. The pair appears under Possible duplicates for the administrator.
+- Merging needs permission to change both people.
+- An export contains exactly what the user's list shows, never confidential staff notes. Every export and downloaded report is recorded in the audit log.
 
 ## Safeguards
 

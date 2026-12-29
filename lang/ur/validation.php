@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'uploaded' => 'فائل اپ لوڈ نہیں ہو سکی۔',
+    'extensions' => ':attribute کی قسم یہ ہونی چاہیے: :values۔',
     'after' => ':attribute، :date کے بعد کی تاریخ ہو۔',
     'after_or_equal' => ':attribute، :date سے پہلے نہ ہو۔',
     'array' => ':attribute کی شکل درست نہیں۔',
@@ -35,6 +37,15 @@ return [
     'unique' => 'یہ :attribute پہلے سے موجود ہے۔',
     'attributes' => [
         'name' => 'نام',
+        'defaults.association_type' => 'تعلق',
+        'defaults.designation' => 'عہدہ',
+        'defaults.status' => 'حیثیت',
+        'defaults.starts_on' => 'تاریخ آغاز',
+        'defaults.branch_id' => 'شاخ',
+        'defaults.department_id' => 'شعبہ',
+        'notes' => 'نوٹس',
+        'address' => 'پتہ',
+        'area' => 'علاقہ',
         'email' => 'ای میل',
         'password' => 'پاس ورڈ',
         'current_password' => 'موجودہ پاس ورڈ',

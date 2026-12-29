@@ -39,7 +39,8 @@ class AuditLog extends Model
             'auditable_id' => $subject?->getKey(),
             'old_values' => $old,
             'new_values' => $new,
-            'ip' => request()->ip(),
+            // Background work has no visitor address.
+            'ip' => app()->runningInConsole() && ! app()->runningUnitTests() ? null : request()->ip(),
             'user_agent' => mb_substr((string) request()->userAgent(), 0, 500) ?: null,
         ]);
     }

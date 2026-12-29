@@ -1,6 +1,6 @@
 # Development Roadmap
 
-Status: **approved 2026-12-29**. Phases 0, 1 and 2 are complete. Each phase ends with a summary, file list, database changes, test results, known issues, updated docs and a commit.
+Status: **approved 2026-12-29**. Phases 0 to 3 are complete. Each phase ends with a summary, file list, database changes, test results, known issues, updated docs and a commit.
 
 ## 1. Proposed architecture
 
@@ -34,7 +34,7 @@ One Laravel application (a modular monolith). Business rules live in domain serv
 | Styling | Tailwind CSS 4, logical properties | 4.3.5 |
 | Database | MySQL 8 | |
 | Permissions | spatie/laravel-permission | 8.6.7 |
-| Spreadsheets | maatwebsite/excel | 4.0.8 |
+| Spreadsheets | openspout/openspout, used directly | 4.33 |
 | Phone validation | giggsey/libphonenumber-for-php | 9.0.46 |
 | PDF | mPDF or headless Chromium | mPDF 8.3.2; choose after an Urdu Nastaliq rendering test |
 | Charts | Recharts | 3.11.3 |
@@ -99,9 +99,10 @@ Automated feature tests for each module against MySQL (not SQLite, whose collati
 - Q13. The poster names a branch مدرسہ نسیمہ نور; the website and this system have مدرسہ نسیبہ نور. Which is correct?
 - Q14. The answer said Markaz is one of the six branches, but the website's six do not include Bahadurabad. It is recorded separately as the main campus. Is that right?
 
-**Before Phase 3**
+**Before importing real data**
 
-- Q8. Two or three real department spreadsheets, with personal details replaced, and the approximate total number of records.
+- Q8. Two or three real department spreadsheets, with personal details replaced, and the approximate total number of records. The import was built and tested with invented files only.
+- Q15. How long uploaded spreadsheets and their rows should be kept. They are kept until this is decided.
 
 **Before Phase 5**
 

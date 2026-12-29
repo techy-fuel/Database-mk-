@@ -11,7 +11,7 @@ export type Options = {
     sessions: Session[];
 };
 export type Values = Record<string, string>;
-type Props = { data: Values; set: (change: Values) => void; errors: Record<string, string>; options: Options };
+type Props = { data: Values; set: (change: Values) => void; errors: Record<string, string>; options: Options; optional?: boolean };
 
 export const sessionName = (s: Session) => (s.hijri_label ? `${s.name} (${s.hijri_label})` : s.name);
 export const today = () => new Date().toLocaleDateString('en-CA');
@@ -26,7 +26,7 @@ export function useOptionList() {
 }
 
 /** Department first; each choice narrows the next, so an impossible combination cannot be picked. */
-export function PlacementFields({ data, set, errors, options }: Props) {
+export function PlacementFields({ data, set, errors, options, optional }: Props) {
     const { t } = useApp();
     const list = useOptionList();
     const offered = options.pairs.filter((p) => String(p.department_id) === data.department_id).map((p) => p.branch_id);
@@ -39,11 +39,11 @@ export function PlacementFields({ data, set, errors, options }: Props) {
 
     return (
         <>
-            <Select label={t.department} required value={data.department_id} error={errors.department_id} onChange={(e) => setDepartment(e.target.value)}>
+            <Select label={t.department} required={!optional} value={data.department_id} error={errors.department_id} onChange={(e) => setDepartment(e.target.value)}>
                 <option value="">{t.choose}</option>
                 {list(options.departments.filter((d) => options.pairs.some((p) => p.department_id === d.id)), data.department_id)}
             </Select>
-            <Select label={t.branch} required value={data.branch_id} error={errors.branch_id} onChange={(e) => set({ branch_id: e.target.value, class_id: '' })}>
+            <Select label={t.branch} required={!optional} value={data.branch_id} error={errors.branch_id} onChange={(e) => set({ branch_id: e.target.value, class_id: '' })}>
                 <option value="">{t.choose}</option>{list(branches, data.branch_id)}
             </Select>
             <Select label={t.course} value={data.course_id} error={errors.course_id} onChange={(e) => set({ course_id: e.target.value, class_id: '' })}>

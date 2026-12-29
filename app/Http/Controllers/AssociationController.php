@@ -12,15 +12,16 @@ use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 /** People connected in another way, such as donors or visitors. Ended records stay as history. */
 class AssociationController extends Controller
 {
     use FindsPeople;
 
-    public function prepare(Request $request, AccessScope $scope): Closure
+    public function prepare(array $input, AccessScope $scope): Closure
     {
-        $data = $this->validated($request, $scope);
+        $data = $this->validated($input, $scope);
 
         return function (Person $person) use ($data) {
             $record = $person->associations()->create($this->values($data));
@@ -31,7 +32,7 @@ class AssociationController extends Controller
     public function store(Request $request, int $person): RedirectResponse
     {
         $person = $this->person($request, $person, true);
-        $attach = $this->prepare($request, AccessScope::for($request->user()));
+        $attach = $this->prepare($request->all(), AccessScope::for($request->user()));
         DB::transaction(fn () => $attach($person));
 
         return back()->with('success', 'saved');
@@ -43,7 +44,7 @@ class AssociationController extends Controller
         $record = $person->associations()->findOrFail($record);
         $scope = AccessScope::for($request->user());
         abort_unless($scope->allows($record->department_id, $record->branch_id), 404);
-        $data = $this->validated($request, $scope);
+        $data = $this->validated($request->all(), $scope);
 
         DB::transaction(function () use ($person, $record, $data) {
             $old = $this->snapshot($record);
@@ -57,15 +58,15 @@ class AssociationController extends Controller
         return back()->with('success', 'saved');
     }
 
-    private function validated(Request $request, AccessScope $scope): array
+    private function validated(array $input, AccessScope $scope): array
     {
-        $data = $request->validate([
+        $data = Validator::make($input, [
             'association_type' => ['required', 'string', 'max:100'],
             'department_id' => ['nullable', 'integer', 'exists:departments,id'],
             'branch_id' => ['nullable', 'integer', 'exists:branches,id'],
             'starts_on' => ['nullable', 'date_format:Y-m-d'],
             'ended_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:starts_on'],
-        ]);
+        ])->validate();
         $department = $data['department_id'] ?? null;
         $branch = $data['branch_id'] ?? null;
         Placement::inScope($scope, $department ? (int) $department : null, $branch ? (int) $branch : null);

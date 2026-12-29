@@ -4,8 +4,11 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\AssociationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DuplicateController;
 use App\Http\Controllers\EmploymentController;
+use App\Http\Controllers\ImportController;
 use App\Http\Controllers\OrganisationController;
+use App\Http\Controllers\PeopleExportController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\PhotoController;
 use App\Http\Controllers\RoleController;
@@ -67,6 +70,31 @@ Route::middleware('auth')->group(function () {
                 Route::delete('/people/{person}', [PersonController::class, 'archive'])->name('people.archive');
                 Route::put('/people/{person}/restore', [PersonController::class, 'restore'])->name('people.restore');
             });
+        });
+
+        Route::middleware(['permission:'.Permissions::PEOPLE_VIEW, 'permission:'.Permissions::PEOPLE_EXPORT])
+            ->get('/people/export', PeopleExportController::class)->name('people.export');
+
+        Route::middleware(['permission:'.Permissions::PEOPLE_VIEW, 'permission:'.Permissions::IMPORTS_CREATE])->whereNumber(['batch', 'row'])->group(function () {
+            Route::get('/imports', [ImportController::class, 'index'])->name('imports.index');
+            Route::post('/imports', [ImportController::class, 'store'])->name('imports.store');
+            Route::get('/imports/{batch}', [ImportController::class, 'show'])->name('imports.show');
+            Route::post('/imports/{batch}/check', [ImportController::class, 'check'])->name('imports.check');
+            Route::put('/imports/{batch}/rows/{row}', [ImportController::class, 'correct'])->name('imports.correct');
+            Route::put('/imports/{batch}/rows/{row}/decision', [ImportController::class, 'decide'])->name('imports.decide');
+            Route::post('/imports/{batch}/submit', [ImportController::class, 'submit'])->name('imports.submit');
+            Route::get('/imports/{batch}/report', [ImportController::class, 'report'])->name('imports.report');
+            Route::delete('/imports/{batch}', [ImportController::class, 'discard'])->name('imports.discard');
+            Route::post('/imports/{batch}/approve', [ImportController::class, 'approve'])
+                ->middleware('permission:'.Permissions::IMPORTS_APPROVE)->name('imports.approve');
+        });
+
+        Route::middleware(['permission:'.Permissions::PEOPLE_VIEW, 'permission:'.Permissions::PEOPLE_MERGE])->whereNumber(['candidate', 'merge'])->group(function () {
+            Route::get('/duplicates', [DuplicateController::class, 'index'])->name('duplicates.index');
+            Route::post('/duplicates/scan', [DuplicateController::class, 'scan'])->name('duplicates.scan');
+            Route::post('/duplicates/{candidate}/merge', [DuplicateController::class, 'merge'])->name('duplicates.merge');
+            Route::post('/duplicates/{candidate}/dismiss', [DuplicateController::class, 'dismiss'])->name('duplicates.dismiss');
+            Route::post('/merges/{merge}/undo', [DuplicateController::class, 'undo'])->name('merges.undo');
         });
 
         Route::get('/users', [UserController::class, 'index'])->middleware('permission:'.Permissions::USERS_VIEW)->name('users.index');

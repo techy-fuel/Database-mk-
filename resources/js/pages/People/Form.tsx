@@ -17,7 +17,7 @@ type Props = {
     fields: CustomField[];
     options: Options | null;
 };
-type FormData = { personal: Values; contacts: Contact[]; guardians: Guardian[]; custom: Values; record: string; first: Values };
+type FormData = { personal: Values; contacts: Contact[]; guardians: Guardian[]; custom: Values; record: string; first: Values; different_person: boolean };
 
 const columns = ['full_name', 'full_name_latin', 'father_name', 'gender', 'date_of_birth', 'city_id', 'area', 'address', 'notes'];
 const blank: Record<string, (o: Options) => Values> = {
@@ -37,6 +37,7 @@ export default function Form({ person, cities, fields, options }: Props) {
         custom: Object.fromEntries(fields.map((f) => [f.id, text(person?.custom[f.id])])),
         record: '',
         first: {},
+        different_person: false,
     });
     const { data } = form;
     const errors = form.errors as Record<string, string>;
@@ -48,7 +49,7 @@ export default function Form({ person, cities, fields, options }: Props) {
     const removeItem = (key: 'contacts' | 'guardians', index: number) => form.setData(key, (data[key] as unknown[]).filter((_, i) => i !== index) as never);
 
     const save = () => {
-        form.transform((d) => ({ ...d.personal, contacts: d.contacts, guardians: d.guardians, custom: d.custom, ...(person ? {} : { record: d.record, ...d.first }) }) as never);
+        form.transform((d) => ({ ...d.personal, contacts: d.contacts, guardians: d.guardians, custom: d.custom, ...(person ? {} : { record: d.record, ...d.first, different_person: d.different_person }) }) as never);
         if (person) form.put(`/people/${person.id}`);
         else form.post('/people');
     };
@@ -135,6 +136,9 @@ export default function Form({ person, cities, fields, options }: Props) {
                             {data.record === 'association' && <AssociationFields data={data.first} set={setFirst} errors={errors} options={options} />}
                         </div>
                     </Card>
+                )}
+                {(errors.duplicate || data.different_person) && (
+                    <label className="card flex items-center gap-2 p-4"><input type="checkbox" checked={data.different_person} onChange={(e) => form.setData('different_person', e.target.checked)} />{t.differentPerson}</label>
                 )}
                 {form.hasErrors && <p role="alert" className="notice notice-error">! {Object.values(errors)[0]}</p>}
                 <Submit busy={form.processing}>{t.save}</Submit>

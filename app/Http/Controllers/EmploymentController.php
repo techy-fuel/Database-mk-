@@ -12,7 +12,9 @@ use App\Support\Placement;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
 /** Teachers and staff. Ended records stay as history. */
@@ -20,21 +22,21 @@ class EmploymentController extends Controller
 {
     use FindsPeople;
 
-    public function prepare(Request $request, AccessScope $scope): Closure
+    public function prepare(array $input, AccessScope $scope): Closure
     {
-        $data = $this->validated($request, $scope);
+        $data = $this->validated($input, $scope);
 
-        return function (Person $person) use ($request, $data) {
+        return function (Person $person) use ($data) {
             $record = $person->employmentRecords()->create($this->values($data));
             AuditLog::record('employment.created', $person, null, $this->snapshot($record));
-            $this->savePrivate($request, $person, $record, $data);
+            $this->savePrivate($person, $record, $data);
         };
     }
 
     public function store(Request $request, int $person): RedirectResponse
     {
         $person = $this->person($request, $person, true);
-        $attach = $this->prepare($request, AccessScope::for($request->user()));
+        $attach = $this->prepare($request->all(), AccessScope::for($request->user()));
         DB::transaction(fn () => $attach($person));
 
         return back()->with('success', 'saved');
@@ -46,24 +48,24 @@ class EmploymentController extends Controller
         $record = $person->employmentRecords()->findOrFail($record);
         $scope = AccessScope::for($request->user());
         abort_unless($scope->allows($record->department_id, $record->branch_id), 404);
-        $data = $this->validated($request, $scope);
+        $data = $this->validated($request->all(), $scope);
 
-        DB::transaction(function () use ($person, $record, $request, $data) {
+        DB::transaction(function () use ($person, $record, $data) {
             $old = $this->snapshot($record);
             $record->update($this->values($data));
             $new = $this->snapshot($record->refresh());
             if ($old !== $new) {
                 AuditLog::record('employment.updated', $person, $old, $new);
             }
-            $this->savePrivate($request, $person, $record, $data);
+            $this->savePrivate($person, $record, $data);
         });
 
         return back()->with('success', 'saved');
     }
 
-    private function validated(Request $request, AccessScope $scope): array
+    private function validated(array $input, AccessScope $scope): array
     {
-        $data = $request->validate([
+        $data = Validator::make($input, [
             'kind' => ['required', Rule::in(['teacher', 'staff'])],
             'designation' => ['required', 'string', 'max:255'],
             'department_id' => ['nullable', 'integer', 'exists:departments,id'],
@@ -72,7 +74,7 @@ class EmploymentController extends Controller
             'ended_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:joined_on'],
             'previous_service' => ['nullable', 'string', 'max:5000'],
             'confidential_notes' => ['nullable', 'string', 'max:5000'],
-        ]);
+        ])->validate();
         $department = $data['department_id'] ?? null;
         $branch = $data['branch_id'] ?? null;
         Placement::inScope($scope, $department ? (int) $department : null, $branch ? (int) $branch : null);
@@ -98,9 +100,9 @@ class EmploymentController extends Controller
     }
 
     /** Audited as "changed" only: the text itself never goes into the audit log. */
-    private function savePrivate(Request $request, Person $person, EmploymentRecord $record, array $data): void
+    private function savePrivate(Person $person, EmploymentRecord $record, array $data): void
     {
-        if (! $request->user()->can(Permissions::EMPLOYMENT_PRIVATE)) {
+        if (! Auth::user()->can(Permissions::EMPLOYMENT_PRIVATE)) {
             return;
         }
         $values = ['previous_service' => $data['previous_service'] ?? null, 'confidential_notes' => $data['confidential_notes'] ?? null];

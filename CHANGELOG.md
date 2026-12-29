@@ -1,5 +1,16 @@
 # Changelog
 
+## Phase 3: Data migration (2026-12-29)
+
+- Import from Excel (.xlsx) and CSV: automatic recognition of Urdu and English headings, column matching, checking, correcting, approval, history.
+- Every filled row is kept with its original cells and its outcome. Rows not saved can be downloaded with the reason.
+- Nothing is guessed: damaged numbers, unclear dates and unknown departments or cities are reported.
+- Duplicate check within the file and against everybody. A person decides: new, update, or skip. Updating never overwrites existing details.
+- Possible duplicates screen with side-by-side comparison, merging, and undo.
+- A question before adding someone who resembles an existing person.
+- Export of the filtered people list to Excel, with chosen columns, recorded in the audit log.
+- Imported contacts have consent *unknown*, so they do not count as agreement to receive messages.
+
 ## Phase 2: Central database (2026-12-29)
 
 - People with contacts, guardians, a private photo and extra fields defined by the institution.

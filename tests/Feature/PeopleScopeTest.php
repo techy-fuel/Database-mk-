@@ -86,7 +86,7 @@ class PeopleScopeTest extends TestCase
         $branch = Branch::firstWhere('code', 'madrasatur-rasheed');
         $branch->departments()->attach($this->mine);
         $here = $this->addPerson($this->admin());
-        $there = $this->addPerson($this->admin(), ['branch_id' => $branch->id]);
+        $there = $this->addPerson($this->admin(), ['branch_id' => $branch->id, 'different_person' => true]);
 
         $this->actingAs($this->departmentUser([['department_id' => $this->mine, 'branch_id' => $branch->id]]));
         $this->get('/people')->assertInertia(fn (Page $p) => $p->has('people.data', 1)->where('people.data.0.id', $there->id));

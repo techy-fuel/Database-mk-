@@ -32,6 +32,15 @@ final class Permissions
     /** Previous service and confidential notes of teachers and staff. */
     public const EMPLOYMENT_PRIVATE = 'employment.private';
 
+    /** Upload and check a file, within the user's scope. Nothing is saved to people until it is approved. */
+    public const IMPORTS_CREATE = 'imports.create';
+
+    public const IMPORTS_APPROVE = 'imports.approve';
+
+    public const PEOPLE_MERGE = 'people.merge';
+
+    public const PEOPLE_EXPORT = 'people.export';
+
     public const ADMINISTRATION = 'administration';
 
     /** @return list<string> */
@@ -49,6 +58,10 @@ final class Permissions
             self::PEOPLE_ARCHIVE,
             self::PEOPLE_VIEW_ALL,
             self::EMPLOYMENT_PRIVATE,
+            self::IMPORTS_CREATE,
+            self::IMPORTS_APPROVE,
+            self::PEOPLE_MERGE,
+            self::PEOPLE_EXPORT,
         ];
     }
 

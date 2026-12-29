@@ -1,6 +1,6 @@
 # Database Design
 
-Status: **approved 2026-12-29**. Implemented: Access, Organisation, People, Students (without graduations and alumni), Employment, `communication_consents`, `suppressions`, `saved_filters` and `audit_logs`. The rest follows with its phase. Target: MySQL 8, InnoDB, `utf8mb4` / `utf8mb4_0900_ai_ci`.
+Status: **approved 2026-12-29**. Implemented: Access, Organisation, People, Students (without graduations and alumni), Employment, `communication_consents`, `suppressions`, `saved_filters`, imports, duplicates, merges, `export_logs` and `audit_logs`. The rest follows with its phase. Target: MySQL 8, InnoDB, `utf8mb4` / `utf8mb4_0900_ai_ci`.
 
 ## 1. Principles
 
@@ -145,6 +145,21 @@ The 22 departments and 6 branches from the website were confirmed on 2026-12-29 
 | `enrollments.open_key` (generated, unique) | The database itself refuses two open enrolments for one student record |
 | `users.person_id` not added | Only the future student portal needs it |
 | Consent and suppression tables have no screens yet | Import (Phase 3) and messaging (Phase 5) use them |
+
+### Changes made while building Phase 3
+
+| Change | Reason |
+|---|---|
+| `import_batches` holds `path`, `sha256` and one `options` column (sheet, heading row, columns, values for every row) | There is no `files` table; the settings are always read together. Counts are calculated from the rows, so they cannot be wrong |
+| Import status: mapping, checking, review, submitted, importing, done, failed, discarded | Follows the approval steps |
+| Row status: ready, duplicate, invalid, skipped, imported, updated | "Updated" is an existing person who was completed |
+| `import_records` also has `matches`, `match_person_id` and `notes` | What it resembled, who was chosen, and what was kept or added |
+| `duplicate_candidates.reason` instead of a score | A reason can be explained; a number suggests a certainty that does not exist |
+| `person_merges.undone_at` | A merge can be undone from the person's page |
+| `export_logs` has no `format` | Excel is the only format |
+| `queue` retry time raised to 35 minutes | A second worker must not repeat a long import |
+
+A merge moves records, new contacts, guardians and consent history to the kept person and fills only empty details. The other row stays, hidden, with `merged_into_id` set. Phase 5 must treat a withdrawn consent on either of two merged people as withdrawn.
 
 ## 4. Row-level access
 

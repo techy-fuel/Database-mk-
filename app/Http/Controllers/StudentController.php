@@ -12,6 +12,7 @@ use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -21,9 +22,9 @@ class StudentController extends Controller
     use FindsPeople;
 
     /** Validates now and returns the step that saves, so a new person and first record are saved together. */
-    public function prepare(Request $request, AccessScope $scope): Closure
+    public function prepare(array $input, AccessScope $scope): Closure
     {
-        $data = $request->validate([...$this->recordRules(null), ...Placement::RULES, 'starts_on' => ['required', 'date_format:Y-m-d']]);
+        $data = Validator::make($input, [...$this->recordRules(null), ...Placement::RULES, 'starts_on' => ['required', 'date_format:Y-m-d']])->validate();
         $place = Placement::check($scope, $data);
 
         return function (Person $person) use ($data, $place) {
@@ -36,7 +37,7 @@ class StudentController extends Controller
     public function store(Request $request, int $person): RedirectResponse
     {
         $person = $this->person($request, $person, true);
-        $attach = $this->prepare($request, AccessScope::for($request->user()));
+        $attach = $this->prepare($request->all(), AccessScope::for($request->user()));
         DB::transaction(fn () => $attach($person));
 
         return back()->with('success', 'saved');
