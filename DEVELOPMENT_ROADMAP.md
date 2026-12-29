@@ -90,13 +90,14 @@ Automated feature tests for each module against MySQL (not SQLite, whose collati
 
 **Answered for Phase 2 (2026-12-29):** the main campus is called Markaz and runs every department; both Hijri and Gregorian dates are shown; everyone who may view a student sees contacts and photos; +92 is the default country code; the institution may use Jameel Noori Nastaleeq. The wordmark was taken from an official poster supplied by the project owner.
 
+**Answered (2026-12-29):** the branch is مدرسہ نسیمہ نور, Naseema Noor. The website still shows نسیبہ and should be corrected there.
+
 **Still open**
 
 - Q3. The original wordmark file as SVG. The current one is a picture taken from a poster.
 - Q4. Which departments run at the six other branches, the courses and classes, and English department names. All can be entered under Institution setup.
 - Q5. Student statuses: active, suspended, graduated and left are in use until others are requested.
 - Q7. Registration number format. Any text is accepted for now, and must be unique.
-- Q13. The poster names a branch مدرسہ نسیمہ نور; the website and this system have مدرسہ نسیبہ نور. Which is correct?
 - Q14. The answer said Markaz is one of the six branches, but the website's six do not include Bahadurabad. It is recorded separately as the main campus. Is that right?
 
 **Before importing real data**

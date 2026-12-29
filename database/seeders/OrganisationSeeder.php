@@ -10,7 +10,8 @@ use Illuminate\Database\Seeder;
  * The 22 departments and 6 branches published on maahadulkhalil.com and confirmed by
  * the project owner on 2026-12-29. Codes are the website's own page addresses.
  * The main campus in Bahadurabad is called Markaz and runs every department (confirmed 2026-12-29).
- * English names were not supplied, so they stay empty instead of being invented.
+ * The website misspells Madrasa Naseema Noor as نسیبہ; its code keeps the website's address.
+ * Other English names were not supplied, so they stay empty instead of being invented.
  */
 class OrganisationSeeder extends Seeder
 {
@@ -44,9 +45,11 @@ class OrganisationSeeder extends Seeder
         'madrasatur-rasheed' => 'مدرسۃ الرشید',
         'markaz-ul-imdad' => 'مرکز الامداد',
         'maahad-ul-khalil-kathore' => 'معہد الخلیل الاسلامی (کیمپس II، کاٹھور)',
-        'madrasa-naseeba-noor' => 'مدرسہ نسیبہ نور',
+        'madrasa-naseeba-noor' => 'مدرسہ نسیمہ نور',
         'maahad-un-noor-lil-banat' => 'معہد النور للبنات',
     ];
+
+    private const ENGLISH = ['madrasa-naseeba-noor' => 'Madrasa Naseema Noor'];
 
     public function run(): void
     {
@@ -54,7 +57,7 @@ class OrganisationSeeder extends Seeder
             $order = 0;
             foreach ($rows as $code => $name) {
                 // firstOrCreate: names corrected later by the institution are never overwritten.
-                $model::withTrashed()->firstOrCreate(['code' => $code], ['name_ur' => $name, 'sort_order' => ++$order]);
+                $model::withTrashed()->firstOrCreate(['code' => $code], ['name_ur' => $name, 'name_en' => self::ENGLISH[$code] ?? null, 'sort_order' => ++$order]);
             }
         }
 
