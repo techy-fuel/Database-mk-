@@ -19,7 +19,7 @@ class OrganisationController extends Controller
 
         return Inertia::render('Organisation/Index', [
             'departments' => $scope->departments(Department::query())->orderBy('sort_order')->get(self::COLUMNS),
-            'branches' => $scope->branches(Branch::query())->orderBy('sort_order')->get(self::COLUMNS),
+            'branches' => $scope->branches(Branch::query())->orderByDesc('is_main')->orderBy('sort_order')->get([...self::COLUMNS, 'is_main']),
         ]);
     }
 

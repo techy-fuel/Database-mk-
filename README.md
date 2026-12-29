@@ -2,7 +2,7 @@
 
 Centralised people, alumni, import and communication management for Maahad ul Khalil Al Islami.
 
-**Status: Phase 1 (foundation) complete.** Working now: sign-in with two-step verification, users, roles, department/branch access limits, audit log, sign-in history, English and Urdu. Student, staff, alumni, import and messaging modules follow in later phases.
+**Status: Phase 2 (central database) complete.** Working now: people, students with transfer and promotion history, teachers and staff, other connections, photos, search and saved filters, institution setup, and the Phase 1 foundation (sign-in with two-step verification, users, roles, department/branch limits, audit log, English and Urdu). Import, alumni and messaging follow in later phases.
 
 Built with Laravel 13, Inertia, React 19, TypeScript, Tailwind 4 and MySQL 8.
 
@@ -13,6 +13,7 @@ Built with Laravel 13, Inertia, React 19, TypeScript, Tailwind 4 and MySQL 8.
 | [USER_ROLES_AND_PERMISSIONS.md](USER_ROLES_AND_PERMISSIONS.md) | Who can do what |
 | [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) | Architecture, phases, open questions |
 | [DATABASE_DESIGN.md](DATABASE_DESIGN.md) | Schema |
+| [API_DOCUMENTATION.md](API_DOCUMENTATION.md) | Current API status |
 | [TESTING_REPORT.md](TESTING_REPORT.md) · [CHANGELOG.md](CHANGELOG.md) | Test results and history |
 | [PROJECT_AUDIT.md](PROJECT_AUDIT.md) · [WEBSITE_BRAND_AUDIT.md](WEBSITE_BRAND_AUDIT.md) · [BRAND_GUIDELINES.md](BRAND_GUIDELINES.md) | Phase 0 findings and design rules |
 

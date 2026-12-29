@@ -12,7 +12,9 @@ export default function AppLayout({ title, actions, children }: { title: string;
 
     const links: [string, string, boolean][] = [
         ['/dashboard', t.dashboard, true],
+        ['/people', t.people, can('people.view')],
         ['/organisation', t.organisation, can('organisation.view')],
+        ['/setup/departments', t.setup, can('organisation.manage')],
         ['/users', t.users, can('users.view')],
         ['/roles', t.roles, can('roles.manage')],
         ['/activity/audit', t.audit, can('audit.view')],
@@ -26,12 +28,12 @@ export default function AppLayout({ title, actions, children }: { title: string;
 
             <aside className="bg-[var(--color-primary-strong)] p-4 text-[var(--color-text-on-brand)]">
                 <div className="flex items-center justify-between gap-3">
-                    <p lang="ur" dir="rtl" className="display text-[23px]">معہد الخلیل الاسلامی</p>
+                    <span role="img" aria-label="معہد الخلیل الاسلامی" className="wordmark w-[190px]" />
                     <button type="button" className="rounded-[var(--radius-md)] border border-current px-3 py-1 lg:hidden" aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}>{t.menu}</button>
                 </div>
                 <nav id="nav" aria-label={t.menu} className={`${open ? 'block' : 'hidden'} mt-4 space-y-1 lg:block`}>
                     {auth?.secured && links.filter(([, , show]) => show).map(([href, label]) => (
-                        <Link key={href} href={href} className="nav-link display" aria-current={url.startsWith(href) ? 'page' : undefined}>{label}</Link>
+                        <Link key={href} href={href} className="nav-link display" aria-current={url.startsWith(href.startsWith('/setup') ? '/setup' : href) ? 'page' : undefined}>{label}</Link>
                     ))}
                     <Link href="/account" className="nav-link display" aria-current={url.startsWith('/account') ? 'page' : undefined}>{t.account}</Link>
                 </nav>

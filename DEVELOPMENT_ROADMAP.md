@@ -1,6 +1,6 @@
 # Development Roadmap
 
-Status: **approved 2026-12-29**. Phases 0 and 1 are complete. Each phase ends with a summary, file list, database changes, test results, known issues, updated docs and a commit.
+Status: **approved 2026-12-29**. Phases 0, 1 and 2 are complete. Each phase ends with a summary, file list, database changes, test results, known issues, updated docs and a commit.
 
 ## 1. Proposed architecture
 
@@ -88,16 +88,16 @@ Automated feature tests for each module against MySQL (not SQLite, whose collati
 
 **Answered:** English is the default language; the project owner is the first administrator; *Maahad ul Khalil Al Islami* is the official English spelling; the website's 22 departments and 6 branches are confirmed.
 
-**Outstanding from Phase 1**
+**Answered for Phase 2 (2026-12-29):** the main campus is called Markaz and runs every department; both Hijri and Gregorian dates are shown; everyone who may view a student sees contacts and photos; +92 is the default country code; the institution may use Jameel Noori Nastaleeq. The wordmark was taken from an official poster supplied by the project owner.
 
-- Q3. The original logo and wordmark files (SVG preferred), and confirmation of the right to use Jameel Noori Nastaleeq.
+**Still open**
 
-**Before Phase 2**
-
-- Q4. The six branches do not include the main Bahadurabad campus. How should its students and staff be recorded: as a seventh branch, or another way? Also needed: which departments run at which branch, the courses and classes, and English department names.
-- Q5. Academic year basis: Hijri, Gregorian or both? (The website dates its magazine by Hijri month.) Exact student statuses in use.
-- Q6. The website shows women's and girls' programmes. Who may view these students' contacts, and should photos be stored at all?
-- Q7. Registration number format, and is Pakistan (+92) the right default country for phone numbers? Are national ID numbers required? They will not be collected unless you ask.
+- Q3. The original wordmark file as SVG. The current one is a picture taken from a poster.
+- Q4. Which departments run at the six other branches, the courses and classes, and English department names. All can be entered under Institution setup.
+- Q5. Student statuses: active, suspended, graduated and left are in use until others are requested.
+- Q7. Registration number format. Any text is accepted for now, and must be unique.
+- Q13. The poster names a branch مدرسہ نسیمہ نور; the website and this system have مدرسہ نسیبہ نور. Which is correct?
+- Q14. The answer said Markaz is one of the six branches, but the website's six do not include Bahadurabad. It is recorded separately as the main campus. Is that right?
 
 **Before Phase 3**
 

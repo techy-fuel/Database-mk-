@@ -20,6 +20,18 @@ final class Permissions
     /** Lifts the department/branch limit on whose records a user may see. */
     public const PEOPLE_VIEW_ALL = 'people.view-all';
 
+    public const ORGANISATION_MANAGE = 'organisation.manage';
+
+    public const PEOPLE_VIEW = 'people.view';
+
+    /** Create, edit, transfer and close records, within the user's scope. */
+    public const PEOPLE_MANAGE = 'people.manage';
+
+    public const PEOPLE_ARCHIVE = 'people.archive';
+
+    /** Previous service and confidential notes of teachers and staff. */
+    public const EMPLOYMENT_PRIVATE = 'employment.private';
+
     public const ADMINISTRATION = 'administration';
 
     /** @return list<string> */
@@ -31,7 +43,12 @@ final class Permissions
             self::ROLES_MANAGE,
             self::AUDIT_VIEW,
             self::ORGANISATION_VIEW,
+            self::ORGANISATION_MANAGE,
+            self::PEOPLE_VIEW,
+            self::PEOPLE_MANAGE,
+            self::PEOPLE_ARCHIVE,
             self::PEOPLE_VIEW_ALL,
+            self::EMPLOYMENT_PRIVATE,
         ];
     }
 
@@ -39,7 +56,7 @@ final class Permissions
     public static function presets(): array
     {
         return [
-            'department_user' => [self::ORGANISATION_VIEW],
+            'department_user' => [self::ORGANISATION_VIEW, self::PEOPLE_VIEW, self::PEOPLE_MANAGE],
             'media_team' => [],
         ];
     }

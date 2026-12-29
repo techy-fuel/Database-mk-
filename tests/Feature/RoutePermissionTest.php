@@ -13,6 +13,30 @@ class RoutePermissionTest extends TestCase
     {
         return [
             ['get', '/organisation', 'organisation.view'],
+            ['get', '/setup/cities', 'organisation.manage'],
+            ['post', '/setup/cities', 'organisation.manage'],
+            ['put', '/setup/cities/1', 'organisation.manage'],
+            ['get', '/people', 'people.view'],
+            ['get', '/people/1', 'people.view'],
+            ['get', '/people/1/photo', 'people.view'],
+            ['post', '/saved-filters', 'people.view'],
+            ['delete', '/saved-filters/1', 'people.view'],
+            ['get', '/people/create', 'people.view', 'people.manage'],
+            ['post', '/people', 'people.view', 'people.manage'],
+            ['get', '/people/1/edit', 'people.view', 'people.manage'],
+            ['put', '/people/1', 'people.view', 'people.manage'],
+            ['post', '/people/1/photo', 'people.view', 'people.manage'],
+            ['delete', '/people/1/photo', 'people.view', 'people.manage'],
+            ['post', '/people/1/students', 'people.view', 'people.manage'],
+            ['put', '/people/1/students/1', 'people.view', 'people.manage'],
+            ['post', '/people/1/students/1/move', 'people.view', 'people.manage'],
+            ['put', '/people/1/students/1/status', 'people.view', 'people.manage'],
+            ['post', '/people/1/employment', 'people.view', 'people.manage'],
+            ['put', '/people/1/employment/1', 'people.view', 'people.manage'],
+            ['post', '/people/1/associations', 'people.view', 'people.manage'],
+            ['put', '/people/1/associations/1', 'people.view', 'people.manage'],
+            ['delete', '/people/1', 'people.view', 'people.archive'],
+            ['put', '/people/1/restore', 'people.view', 'people.archive'],
             ['get', '/users', 'users.view'],
             ['get', '/users/create', 'users.manage'],
             ['post', '/users', 'users.manage'],
@@ -28,7 +52,7 @@ class RoutePermissionTest extends TestCase
     }
 
     #[DataProvider('protectedRoutes')]
-    public function test_route_needs_its_permission(string $method, string $url, string $permission): void
+    public function test_route_needs_its_permission(string $method, string $url, string ...$permissions): void
     {
         $url = str_replace('{id}', (string) User::factory()->create()->id, $url);
         $this->$method($url)->assertRedirect('/login');
@@ -36,7 +60,11 @@ class RoutePermissionTest extends TestCase
         $user = User::factory()->withTwoFactor()->create();
         $this->actingAs($user)->$method($url)->assertForbidden();
 
-        $user->givePermissionTo($permission);
+        // The last permission is the one being tested: the others alone must not be enough.
+        foreach ($permissions as $permission) {
+            $this->actingAs($user->fresh())->$method($url)->assertForbidden();
+            $user->givePermissionTo($permission);
+        }
         $this->assertNotSame(403, $this->actingAs($user->fresh())->$method($url)->getStatusCode());
     }
 

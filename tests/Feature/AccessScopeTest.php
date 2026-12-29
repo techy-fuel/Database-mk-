@@ -20,7 +20,7 @@ class AccessScopeTest extends TestCase
         $this->actingAs($user)->get("/organisation/departments/{$mine->id}")->assertOk();
         $this->actingAs($user)->get("/organisation/departments/{$other->id}")->assertForbidden();
         $this->actingAs($user)->get('/organisation')->assertInertia(fn (Page $p) => $p
-            ->has('departments', 1)->where('departments.0.id', $mine->id)->has('branches', 0));
+            ->has('departments', 1)->where('departments.0.id', $mine->id)->has('branches', 1)->where('branches.0.code', 'markaz'));
     }
 
     public function test_user_without_scope_rows_sees_nothing(): void
@@ -32,7 +32,8 @@ class AccessScopeTest extends TestCase
     public function test_administrator_sees_everything(): void
     {
         $this->actingAs($this->admin())->get('/organisation')
-            ->assertInertia(fn (Page $p) => $p->has('departments', 22)->has('branches', 6));
+            ->assertInertia(fn (Page $p) => $p->has('departments', 22)->has('branches', 7)->where('branches.0.is_main', true));
+        $this->get('/dashboard')->assertInertia(fn (Page $p) => $p->where('counts.branches', 6));
     }
 
     public function test_each_scope_shape_limits_records_correctly(): void

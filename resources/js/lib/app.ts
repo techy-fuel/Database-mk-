@@ -12,7 +12,7 @@ export type SharedProps = {
     [key: string]: unknown;
 };
 
-export type Unit = { id: number; name_ur: string; name_en: string | null; code?: string; is_active?: boolean };
+export type Unit = { id: number; name_ur: string | null; name_en: string | null; code?: string; is_active?: boolean; is_main?: boolean };
 
 export type Paginated<T> = {
     data: T[];
@@ -40,6 +40,11 @@ export function useApp() {
             value
                 ? new Intl.DateTimeFormat(locale === 'ur' ? 'ur-PK-u-nu-latn' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
                 : t.never,
-        unitName: (unit: Unit) => (locale === 'en' && unit.name_en ? unit.name_en : unit.name_ur),
+        day: (value: string | null) =>
+            value ? new Intl.DateTimeFormat(locale === 'ur' ? 'ur-PK-u-nu-latn' : 'en-GB', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(value)) : '—',
+        // The calendar used in Pakistan can differ from this calculated date by a day, so it is only shown, never stored.
+        hijri: (value: string | null) =>
+            value ? new Intl.DateTimeFormat(locale === 'ur' ? 'ur-PK-u-ca-islamic-umalqura-nu-latn' : 'en-GB-u-ca-islamic-umalqura', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(value)) : '',
+        unitName: (unit: Unit) => ((locale === 'en' ? unit.name_en || unit.name_ur : unit.name_ur || unit.name_en) ?? ''),
     };
 }

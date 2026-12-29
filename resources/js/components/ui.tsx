@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { useEffect, useId, useRef, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
+import { useEffect, useId, useRef, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { useApp, type Paginated, type Unit } from '@/lib/app';
 
 /** Keeps emails, numbers and addresses readable inside right-to-left text. */
@@ -48,6 +48,31 @@ function Note({ id, error, help }: { id: string; error?: string; help?: string }
         <div id={id}>
             {error ? <p role="alert" className="mt-1 text-[var(--color-error)]">{error}</p> : help && <p className="muted mt-1">{help}</p>}
         </div>
+    );
+}
+
+export function TextArea({ label, error, help, ...input }: FieldProps & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+    const id = useId();
+
+    return (
+        <div>
+            <label htmlFor={id} className="mb-1 block">{label}</label>
+            <textarea id={id} rows={3} className="field" aria-invalid={!!error} aria-describedby={`${id}-note`} {...input} />
+            <Note id={`${id}-note`} error={error} help={help} />
+        </div>
+    );
+}
+
+/** A form in a window over the page. Closing it, also with Escape, discards the input. */
+export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+    const ref = useRef<HTMLDialogElement>(null);
+    useEffect(() => ref.current?.showModal(), []);
+
+    return (
+        <dialog ref={ref} onClose={onClose} aria-label={title} className="card max-h-[90vh] w-[min(44rem,calc(100vw-2rem))] overflow-y-auto p-6">
+            <h2 className="mb-4">{title}</h2>
+            {children}
+        </dialog>
     );
 }
 

@@ -14,7 +14,7 @@ class Branch extends Model
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'is_main' => 'boolean'];
     }
 
     public function departments(): BelongsToMany

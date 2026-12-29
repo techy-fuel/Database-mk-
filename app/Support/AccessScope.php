@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\User;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -44,19 +45,46 @@ final class AccessScope
             return $query;
         }
 
-        return $this->restrict($query, function (Builder $outer) use ($departmentColumn, $branchColumn) {
-            $outer->whereRaw('1 = 0');
-            foreach ($this->rows as $row) {
-                $outer->orWhere(function (Builder $inner) use ($row, $departmentColumn, $branchColumn) {
-                    if ($row->department_id !== null) {
-                        $inner->where($departmentColumn, $row->department_id);
-                    }
-                    if ($row->branch_id !== null) {
-                        $inner->where($branchColumn, $row->branch_id);
-                    }
-                });
-            }
-        });
+        return $this->restrict($query, fn (Builder $q) => $this->matchRows($q, $departmentColumn, $branchColumn));
+    }
+
+    /** The same limit for a plain subquery that the caller fully controls. */
+    public function limit(QueryBuilder $query, string $departmentColumn, string $branchColumn): QueryBuilder
+    {
+        return $this->unrestricted ? $query
+            : $query->where(fn (QueryBuilder $q) => $this->matchRows($q, $departmentColumn, $branchColumn));
+    }
+
+    /**
+     * People with at least one record in scope. With $current, only their latest enrolment and
+     * open appointments count: a department keeps sight of students who moved on, but
+     * may no longer change them.
+     */
+    public function people(Builder $query, bool $current = false): Builder
+    {
+        if ($this->unrestricted) {
+            return $query;
+        }
+
+        return $this->restrict($query, fn (Builder $q) => $q
+            ->whereIn('people.id', $this->limit(PersonSearch::enrollments($current), 'e.department_id', 'e.branch_id')->select('s.person_id'))
+            ->orWhereIn('people.id', $this->limit(PersonSearch::appointments('employment_records', $current), 'department_id', 'branch_id')->select('person_id'))
+            ->orWhereIn('people.id', $this->limit(PersonSearch::appointments('person_associations', $current), 'department_id', 'branch_id')->select('person_id')));
+    }
+
+    private function matchRows(Builder|QueryBuilder $outer, string $departmentColumn, string $branchColumn): void
+    {
+        $outer->whereRaw('1 = 0');
+        foreach ($this->rows as $row) {
+            $outer->orWhere(function (Builder|QueryBuilder $inner) use ($row, $departmentColumn, $branchColumn) {
+                if ($row->department_id !== null) {
+                    $inner->where($departmentColumn, $row->department_id);
+                }
+                if ($row->branch_id !== null) {
+                    $inner->where($branchColumn, $row->branch_id);
+                }
+            });
+        }
     }
 
     /** Departments the user may see: assigned directly, or offered at a branch assigned whole. */

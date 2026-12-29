@@ -173,6 +173,14 @@
     .table tbody tr:hover {
         background: var(--color-primary-soft);
     }
+    /* The institution's own lettering, used as a stencil so it takes the text colour. */
+    .wordmark {
+        display: inline-block;
+        aspect-ratio: 936 / 222;
+        max-width: 100%;
+        background: currentColor;
+        mask: url('/brand/wordmark.png') center / contain no-repeat;
+    }
     .nav-link {
         display: block;
         padding: 8px 14px;

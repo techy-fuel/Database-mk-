@@ -14,6 +14,7 @@ class AccessSeeder extends Seeder
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
+        $new = array_diff(Permissions::all(), Permission::pluck('name')->all());
         foreach (Permissions::all() as $name) {
             Permission::findOrCreate($name, 'web');
         }
@@ -21,10 +22,12 @@ class AccessSeeder extends Seeder
         Role::findOrCreate(Permissions::ADMINISTRATION, 'web')->syncPermissions(Permissions::all());
 
         foreach (Permissions::presets() as $name => $permissions) {
-            // Presets apply once. Later changes made by the institution are kept.
-            if (! Role::where('name', $name)->exists()) {
-                Role::create(['name' => $name, 'guard_name' => 'web'])->syncPermissions($permissions);
-            }
+            // Each preset permission is granted once, when it first exists.
+            // Later changes made by the institution are kept.
+            $role = Role::where('name', $name)->first();
+            $role
+                ? $role->givePermissionTo(array_intersect($permissions, $new))
+                : Role::create(['name' => $name, 'guard_name' => 'web'])->syncPermissions($permissions);
         }
     }
 }

@@ -5,7 +5,7 @@ Two things decide access:
 - **Permissions** say what a user may do. They come from roles.
 - **Scope** says whose records: departments, branches, or a department at one branch.
 
-## Permissions in Phase 1
+## Permissions
 
 | Permission | Allows | Administration | Department user | Media team |
 |---|---|---|---|---|
@@ -14,6 +14,11 @@ Two things decide access:
 | `roles.manage` | Change roles and permissions | Yes | | |
 | `audit.view` | Audit log and sign-in history | Yes | | |
 | `organisation.view` | Departments and branches in scope | Yes | Yes | |
+| `organisation.manage` | Change institution setup | Yes | | |
+| `people.view` | View people in scope, including contacts and photos | Yes | Yes | |
+| `people.manage` | Add and change people in scope | Yes | Yes | |
+| `people.archive` | Archive and restore people | Yes | | |
+| `employment.private` | Previous service and confidential notes | Yes | | |
 | `people.view-all` | Lift the scope limit | Yes | | |
 
 These are starting values. Administrators can change the last two roles and add new ones. The media team has only the dashboard and their own account until the communication module exists. Each later phase adds its own permissions.
@@ -26,6 +31,14 @@ These are starting values. Administrators can change the last two roles and add 
 | Branch only | Every department at that branch |
 | Both | That department at that branch only |
 | No rows | Nothing |
+
+## How scope applies to people
+
+- A person is visible if any of their records, past or present, is in scope. Everyone else answers "not found".
+- Somebody in two departments is visible to both, but each sees only its own records. Filters follow the same rule.
+- A department may change a person only while a current record is in its scope. After a transfer it can still look, not edit.
+- Users can place people only within their own scope, so transfers to another department are done by an administrator.
+- As decided on 2026-12-29, contacts and photos of female students have no extra restriction: anyone who may view the person sees them.
 
 ## Safeguards
 

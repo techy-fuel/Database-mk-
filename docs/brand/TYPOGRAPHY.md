@@ -19,5 +19,5 @@ Status: **approved 2026-12-29**.
 
 ## Before use
 
-- **Licence:** confirm the institution may host Jameel Noori Nastaleeq in this system. Until then the system uses Noto Nastaliq Urdu, which has an open licence. No font file is stored in this repository.
+- **Licence:** the institution confirmed on 2026-12-29 that it may use Jameel Noori Nastaleeq. Where the font file is not installed, Noto Nastaliq Urdu (open licence) is used. No font file is stored in this repository.
 - **Size:** the website's file is 5.5 MB. Load it with `font-display: swap` and a long cache, and test whether a smaller version is acceptable.

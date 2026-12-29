@@ -14,7 +14,7 @@ export default function GuestLayout({ title, children }: { title: string; childr
             <div className="flex justify-end p-4"><LanguageSwitch /></div>
             <main className="mx-auto w-full max-w-md px-4 pb-16">
                 <div className="mb-6 text-center">
-                    <p lang="ur" dir="rtl" className="display text-[34px] text-[var(--color-primary)]">معہد الخلیل الاسلامی</p>
+                    <span role="img" aria-label="معہد الخلیل الاسلامی" className="wordmark mb-3 w-[280px] text-[var(--color-primary-strong)]" />
                     <p className="muted">{t.system}</p>
                 </div>
                 <div className="card p-6">

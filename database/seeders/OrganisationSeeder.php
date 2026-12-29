@@ -9,6 +9,7 @@ use Illuminate\Database\Seeder;
 /**
  * The 22 departments and 6 branches published on maahadulkhalil.com and confirmed by
  * the project owner on 2026-12-29. Codes are the website's own page addresses.
+ * The main campus in Bahadurabad is called Markaz and runs every department (confirmed 2026-12-29).
  * English names were not supplied, so they stay empty instead of being invented.
  */
 class OrganisationSeeder extends Seeder
@@ -55,6 +56,11 @@ class OrganisationSeeder extends Seeder
                 // firstOrCreate: names corrected later by the institution are never overwritten.
                 $model::withTrashed()->firstOrCreate(['code' => $code], ['name_ur' => $name, 'sort_order' => ++$order]);
             }
+        }
+
+        $markaz = Branch::withTrashed()->firstOrCreate(['code' => 'markaz'], ['name_ur' => 'مرکز', 'name_en' => 'Markaz', 'is_main' => true]);
+        if ($markaz->wasRecentlyCreated) {
+            $markaz->departments()->attach(Department::pluck('id'));
         }
     }
 }

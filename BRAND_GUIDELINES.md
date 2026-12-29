@@ -17,7 +17,7 @@ Status: **approved 2026-12-29**. Evidence: [WEBSITE_BRAND_AUDIT.md](WEBSITE_BRAN
 ## Identity
 
 - Name: معہد الخلیل الاسلامی. In English: *Maahad ul Khalil Al Islami* (confirmed).
-- Use the institution's official logo and calligraphic wordmark, unaltered. Original files are needed; website copies will not be used.
+- Use the institution's official logo and calligraphic wordmark, unaltered. The current wordmark (`public/brand/wordmark.png`) was taken from an official poster; replace it with the original SVG when available. It may be shown in white or dark teal.
 - No developer or agency branding appears in the system.
 
 ## Departures from the website

@@ -6,7 +6,10 @@
     "license": "proprietary",
     "require": {
         "php": "^8.3",
+        "ext-gd": "*",
+        "ext-intl": "*",
         "bacon/bacon-qr-code": "^3.1",
+        "giggsey/libphonenumber-for-php-lite": "^9.0",
         "inertiajs/inertia-laravel": "^3.8",
         "laravel/fortify": "^1.45",
         "laravel/framework": "^13.17",

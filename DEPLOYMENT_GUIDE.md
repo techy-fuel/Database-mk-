@@ -43,4 +43,4 @@ In production the application blocks commands that wipe the database.
 
 ## Backups
 
-Automated daily backups and a tested restore are Phase 7 work. Until then, back up manually with `mysqldump --single-transaction maahad`. Keep a copy of `APP_KEY` separately: without it, two-step verification secrets in a backup cannot be read.
+Automated daily backups and a tested restore are Phase 7 work. Until then, back up manually with `mysqldump --single-transaction maahad`. Also copy `storage/app/private`, which holds photos. Keep a copy of `APP_KEY` separately: without it, two-step verification secrets and confidential staff notes in a backup cannot be read.

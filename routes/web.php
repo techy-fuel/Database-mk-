@@ -2,9 +2,16 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ActivityController;
+use App\Http\Controllers\AssociationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EmploymentController;
 use App\Http\Controllers\OrganisationController;
+use App\Http\Controllers\PersonController;
+use App\Http\Controllers\PhotoController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\SavedFilterController;
+use App\Http\Controllers\SetupController;
+use App\Http\Controllers\StudentController;
 use App\Http\Controllers\UserController;
 use App\Support\Permissions;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +31,42 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:'.Permissions::ORGANISATION_VIEW)->group(function () {
             Route::get('/organisation', [OrganisationController::class, 'index'])->name('organisation.index');
             Route::get('/organisation/departments/{department}', [OrganisationController::class, 'department'])->name('organisation.department');
+        });
+
+        Route::middleware('permission:'.Permissions::ORGANISATION_MANAGE)->group(function () {
+            Route::get('/setup/{type}', [SetupController::class, 'index'])->name('setup.index');
+            Route::post('/setup/{type}', [SetupController::class, 'store'])->name('setup.store');
+            Route::put('/setup/{type}/{id}', [SetupController::class, 'update'])->whereNumber('id')->name('setup.update');
+        });
+
+        Route::middleware('permission:'.Permissions::PEOPLE_VIEW)->whereNumber(['person', 'student', 'record', 'filter'])->group(function () {
+            Route::get('/people', [PersonController::class, 'index'])->name('people.index');
+            Route::get('/people/{person}', [PersonController::class, 'show'])->name('people.show');
+            Route::get('/people/{person}/photo', [PhotoController::class, 'show'])->name('people.photo');
+            Route::post('/saved-filters', [SavedFilterController::class, 'store'])->name('filters.store');
+            Route::delete('/saved-filters/{filter}', [SavedFilterController::class, 'destroy'])->name('filters.destroy');
+
+            Route::middleware('permission:'.Permissions::PEOPLE_MANAGE)->group(function () {
+                Route::get('/people/create', [PersonController::class, 'create'])->name('people.create');
+                Route::post('/people', [PersonController::class, 'store'])->name('people.store');
+                Route::get('/people/{person}/edit', [PersonController::class, 'edit'])->name('people.edit');
+                Route::put('/people/{person}', [PersonController::class, 'update'])->name('people.update');
+                Route::post('/people/{person}/photo', [PhotoController::class, 'store'])->name('people.photo.store');
+                Route::delete('/people/{person}/photo', [PhotoController::class, 'destroy'])->name('people.photo.destroy');
+                Route::post('/people/{person}/students', [StudentController::class, 'store'])->name('students.store');
+                Route::put('/people/{person}/students/{student}', [StudentController::class, 'update'])->name('students.update');
+                Route::post('/people/{person}/students/{student}/move', [StudentController::class, 'move'])->name('students.move');
+                Route::put('/people/{person}/students/{student}/status', [StudentController::class, 'status'])->name('students.status');
+                Route::post('/people/{person}/employment', [EmploymentController::class, 'store'])->name('employment.store');
+                Route::put('/people/{person}/employment/{record}', [EmploymentController::class, 'update'])->name('employment.update');
+                Route::post('/people/{person}/associations', [AssociationController::class, 'store'])->name('associations.store');
+                Route::put('/people/{person}/associations/{record}', [AssociationController::class, 'update'])->name('associations.update');
+            });
+
+            Route::middleware('permission:'.Permissions::PEOPLE_ARCHIVE)->group(function () {
+                Route::delete('/people/{person}', [PersonController::class, 'archive'])->name('people.archive');
+                Route::put('/people/{person}/restore', [PersonController::class, 'restore'])->name('people.restore');
+            });
         });
 
         Route::get('/users', [UserController::class, 'index'])->middleware('permission:'.Permissions::USERS_VIEW)->name('users.index');

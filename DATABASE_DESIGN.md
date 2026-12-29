@@ -1,6 +1,6 @@
 # Database Design
 
-Status: **approved 2026-12-29**. Implemented so far: Access, `branches`, `departments`, `branch_department` and `audit_logs`; the rest follows with its phase. Target: MySQL 8, InnoDB, `utf8mb4` / `utf8mb4_0900_ai_ci`.
+Status: **approved 2026-12-29**. Implemented: Access, Organisation, People, Students (without graduations and alumni), Employment, `communication_consents`, `suppressions`, `saved_filters` and `audit_logs`. The rest follows with its phase. Target: MySQL 8, InnoDB, `utf8mb4` / `utf8mb4_0900_ai_ci`.
 
 ## 1. Principles
 
@@ -67,7 +67,7 @@ All tables have `id` (BIGINT) and timestamps unless noted. **SD** = soft deletes
 | `classes` SD | course_id, branch_id, names, sort_order, is_active | |
 | `academic_sessions` | name (unique), hijri_label?, starts_on, ends_on, is_current | Gregorian dates for logic, optional Hijri label for display |
 
-The 22 departments and 6 branches from the website were confirmed on 2026-12-29 and are seeded, using the website's page addresses as codes. English names are empty until supplied. `branch_department` is empty: what runs where is still unknown.
+The 22 departments and 6 branches from the website were confirmed on 2026-12-29 and are seeded, using the website's page addresses as codes. English names are empty until supplied. Markaz, the main Bahadurabad campus, is a `branches` row with `is_main` set. All 22 departments are linked to it; it is not counted among the 6 branches. Links for the other branches are entered under Institution setup.
 
 ### People
 
@@ -133,6 +133,19 @@ The 22 departments and 6 branches from the website were confirmed on 2026-12-29 
 | `audit_logs` | user_id?, action, auditable type/id, old_values, new_values, ip, user_agent, created_at | No update/delete path in the application |
 | `system_settings` | key (unique), value, is_encrypted | API secrets stay in `.env`, not here |
 
+### Changes made while building Phase 2
+
+| Change | Reason |
+|---|---|
+| No `public_id`; the record number is `id` | No format was requested, and registration numbers already identify students |
+| `guardianships` has no `contact_id` | A contact is marked as belonging to the guardian instead |
+| `photo_path` on `people` instead of a `files` table | Photos are the only files so far; `files` comes with imports |
+| `custom_fields` has names, type, required and active only | The other planned columns had no use yet |
+| Courses, classes and cities have `is_active` instead of soft deletes | They are switched off, never deleted |
+| `enrollments.open_key` (generated, unique) | The database itself refuses two open enrolments for one student record |
+| `users.person_id` not added | Only the future student portal needs it |
+| Consent and suppression tables have no screens yet | Import (Phase 3) and messaging (Phase 5) use them |
+
 ## 4. Row-level access
 
 - Permissions decide **what** a user may do; `user_scopes` decide **to whose records**.
@@ -144,11 +157,11 @@ The 22 departments and 6 branches from the website were confirmed on 2026-12-29 
 
 Urdu text typed on different keyboards looks identical but differs in bytes. Before writing `*_search`, the application will:
 
-- map Arabic `ي ى` to `ی`, `ك` to `ک`, and `ه` forms to `ہ`;
+- map Arabic `ي ى` to `ی`, `ك` to `ک`, `ه` forms to `ہ`, and forms of alef to `ا`;
 - strip diacritics, tatweel and zero-width characters;
-- collapse spaces, and lower-case Latin text.
+- remove spaces and punctuation, since "عبد الرحمن" and "عبدالرحمن" are one name, and lower-case Latin text.
 
-Phones are stored as typed and also in E.164 form. The default country is a system setting to be confirmed.
+Phones are stored as typed and also in E.164 form. The default country is Pakistan (`PHONE_REGION`).
 
 | Signal | Outcome |
 |---|---|
@@ -162,7 +175,7 @@ An authorised user always decides: create new, update existing, or skip.
 
 ## 6. Indexes beyond keys
 
-- `people`: (name_search), (father_name_search), (city_id), FULLTEXT ngram (name_search, father_name_search)
+- `people`: (name_search), (father_name_search), (city_id)
 - `person_contacts`: (value_normalized, type), (person_id, type)
 - `enrollments`: (department_id, branch_id, ends_on), (student_record_id, starts_on)
 - `graduations`: (graduation_year, department_id)

@@ -28,7 +28,7 @@ PHP 8.4 (8.3 also works) with `pdo_mysql`, `mbstring`, `xml`, `curl`, `intl`, `g
    php artisan migrate --seed
    ```
 
-   Seeding adds permissions, the three starting roles, and the 22 departments and 6 branches. It creates no users and is safe to repeat.
+   Seeding adds permissions, the three starting roles, the 22 departments, the 6 branches and Markaz. It creates no users and is safe to repeat.
 
 3. Create the first administrator. The command asks for name, email and password; nothing is stored in the code.
 
@@ -37,6 +37,12 @@ PHP 8.4 (8.3 also works) with `pdo_mysql`, `mbstring`, `xml`, `curl`, `intl`, `g
    ```
 
 4. Run `php artisan serve` and open <http://localhost:8000>. At first sign-in the administrator sets up two-step verification with an authenticator app and saves the recovery codes.
+
+## First setup
+
+Open **Institution setup** and add academic sessions, courses, classes and cities, then link departments to the branches where they run. A student can only be placed in a department at a branch where it runs.
+
+Phone numbers without a country code are read as Pakistani. Change `PHONE_REGION` in `.env` for another country.
 
 ## Tests
 
@@ -48,4 +54,4 @@ PHP 8.4 (8.3 also works) with `pdo_mysql`, `mbstring`, `xml`, `curl`, `intl`, `g
 
 ## Optional heading font
 
-Urdu headings use Noto Nastaliq Urdu. To use the website's Jameel Noori Nastaleeq, first confirm the licence, then place the file at `public/fonts/JameelNooriNastaleeq.woff2`. It is picked up automatically and is excluded from Git.
+Urdu headings use Noto Nastaliq Urdu. The institution confirmed on 2026-12-29 that it may use Jameel Noori Nastaleeq. Place the file at `public/fonts/JameelNooriNastaleeq.woff2`. It is picked up automatically. It is excluded from Git, because a public repository would redistribute the font.
