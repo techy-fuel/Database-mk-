@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Support;
+
+/**
+ * Every permission the application checks. Add one here only when code enforces it.
+ */
+final class Permissions
+{
+    public const USERS_VIEW = 'users.view';
+
+    public const USERS_MANAGE = 'users.manage';
+
+    public const ROLES_MANAGE = 'roles.manage';
+
+    public const AUDIT_VIEW = 'audit.view';
+
+    public const ORGANISATION_VIEW = 'organisation.view';
+
+    /** Lifts the department/branch limit on whose records a user may see. */
+    public const PEOPLE_VIEW_ALL = 'people.view-all';
+
+    public const ADMINISTRATION = 'administration';
+
+    /** @return list<string> */
+    public static function all(): array
+    {
+        return [
+            self::USERS_VIEW,
+            self::USERS_MANAGE,
+            self::ROLES_MANAGE,
+            self::AUDIT_VIEW,
+            self::ORGANISATION_VIEW,
+            self::PEOPLE_VIEW_ALL,
+        ];
+    }
+
+    /** @return array<string, list<string>> starting permissions for the non-administrator roles */
+    public static function presets(): array
+    {
+        return [
+            'department_user' => [self::ORGANISATION_VIEW],
+            'media_team' => [],
+        ];
+    }
+}

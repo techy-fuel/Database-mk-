@@ -1,6 +1,6 @@
 # Colour Palette Reference
 
-Status: **proposed**. Contrast is against white unless noted.
+Status: **approved 2026-12-29**. Contrast is against white unless noted.
 
 | Token | HEX | Use | Contrast |
 |---|---|---|---|
@@ -24,6 +24,6 @@ Status: **proposed**. Contrast is against white unless noted.
 | `--color-error` | `#a3271b` | Errors, destructive actions | 7.33 |
 | `--color-warning` | `#6b461a` on `#f7f1e6` | Warnings | 7.42 |
 
-All HEX values were observed on the website. The **warning role** is a proposal, because the site has no warning state.
+All HEX values were observed on the website. The **warning role** was added because the site has no warning state.
 
 Success text on `#e7f4ec` measures 4.46:1, just under 4.5, so success badges use `#1a1a1a` text with a `#2e7d4f` icon or edge.

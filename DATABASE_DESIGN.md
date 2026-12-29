@@ -1,6 +1,6 @@
 # Database Design
 
-Status: **proposed**. No migration has been written. Target: MySQL 8, InnoDB, `utf8mb4` / `utf8mb4_0900_ai_ci`.
+Status: **approved 2026-12-29**. Implemented so far: Access, `branches`, `departments`, `branch_department` and `audit_logs`; the rest follows with its phase. Target: MySQL 8, InnoDB, `utf8mb4` / `utf8mb4_0900_ai_ci`.
 
 ## 1. Principles
 
@@ -49,10 +49,11 @@ All tables have `id` (BIGINT) and timestamps unless noted. **SD** = soft deletes
 
 | Table | Key columns | Notes |
 |---|---|---|
-| `users` SD | name, email (unique), password, person_id? , locale, is_active, two-factor columns, last_login_at | System login; most people never have one |
+| `users` SD | name, email (unique), password, must_change_password, locale, is_active, two-factor columns, last_login_at | System login; most people never have one. `person_id` is added with `people` in Phase 2 |
 | `roles`, `permissions` and pivots | standard `spatie/laravel-permission` tables | Code checks permissions, never role names |
-| `user_scopes` | user_id, department_id?, branch_id? | See section 4 |
-| `login_history` | user_id?, email_attempted, ip, user_agent, succeeded, occurred_at | Includes failures |
+| `user_scopes` | user_id, department_id?, branch_id? | A check constraint forbids a row with both empty. See section 4 |
+| `login_history` | user_id?, email_attempted, event (login/logout/failed/failed_2fa), ip, user_agent, occurred_at | Includes failures |
+| `password_reset_tokens` | Laravel standard | Required by the authentication library; no public reset page exists |
 | `sessions` | Laravel database sessions | Allows remote sign-out |
 
 ### Organisation
@@ -66,7 +67,7 @@ All tables have `id` (BIGINT) and timestamps unless noted. **SD** = soft deletes
 | `classes` SD | course_id, branch_id, names, sort_order, is_active | |
 | `academic_sessions` | name (unique), hijri_label?, starts_on, ends_on, is_current | Gregorian dates for logic, optional Hijri label for display |
 
-No branch, department or course will be seeded until the institution supplies the list.
+The 22 departments and 6 branches from the website were confirmed on 2026-12-29 and are seeded, using the website's page addresses as codes. English names are empty until supplied. `branch_department` is empty: what runs where is still unknown.
 
 ### People
 

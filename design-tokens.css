@@ -1,8 +1,8 @@
 /*
  * Design tokens: معہد الخلیل الاسلامی management system
- * STATUS: PROPOSED. Do not apply across the application before approval.
+ * STATUS: approved 2026-12-29.
  * Every colour was measured on https://maahadulkhalil.com/ on 2026-12-29.
- * Sources: WEBSITE_BRAND_AUDIT.md. The warning ROLE is a proposal; its colours are from the site.
+ * Sources: WEBSITE_BRAND_AUDIT.md. The warning ROLE is ours; its colours are from the site.
  */
 :root {
   /* Brand */
@@ -38,13 +38,13 @@
   --color-error: #a3271b;
   --color-error-soft: #fdecea;
   --color-error-border: #f5c2bd;
-  --color-warning: #6b461a;          /* proposed role */
-  --color-warning-soft: #f7f1e6;     /* proposed role */
+  --color-warning: #6b461a;          /* role not on the site */
+  --color-warning-soft: #f7f1e6;     /* role not on the site */
 
   /* Type */
-  --font-display-ur: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif;
+  --font-display-ur: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", "Noto Sans", serif;
   --font-ui-ur: "Noto Sans", "Noto Naskh Arabic", "Sakkal Majalla", sans-serif; /* Latin first, so digits match */
-  --font-ui-latin: "Noto Sans", system-ui, sans-serif; /* proposed: the site has no Latin brand font */
+  --font-ui-latin: "Noto Sans", system-ui, sans-serif; /* the site has no Latin brand font */
   --leading-nastaliq: 1.9;
   --leading-ui: 1.6;
 

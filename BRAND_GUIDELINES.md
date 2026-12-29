@@ -1,6 +1,6 @@
 # Brand Guidelines
 
-Status: **proposed, awaiting approval**. Evidence: [WEBSITE_BRAND_AUDIT.md](WEBSITE_BRAND_AUDIT.md). Values: [design-tokens.css](design-tokens.css).
+Status: **approved 2026-12-29**. Evidence: [WEBSITE_BRAND_AUDIT.md](WEBSITE_BRAND_AUDIT.md). Values: [design-tokens.css](design-tokens.css).
 
 - [Colour palette](docs/brand/COLOR_PALETTE.md)
 - [Typography](docs/brand/TYPOGRAPHY.md)
@@ -16,7 +16,7 @@ Status: **proposed, awaiting approval**. Evidence: [WEBSITE_BRAND_AUDIT.md](WEBS
 
 ## Identity
 
-- Name: معہد الخلیل الاسلامی. The English form *Maahad ul Khalil Al Islami* comes from the website's metadata and needs confirmation.
+- Name: معہد الخلیل الاسلامی. In English: *Maahad ul Khalil Al Islami* (confirmed).
 - Use the institution's official logo and calligraphic wordmark, unaltered. Original files are needed; website copies will not be used.
 - No developer or agency branding appears in the system.
 

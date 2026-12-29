@@ -1,6 +1,6 @@
 # Development Roadmap
 
-Status: **proposed**, awaiting approval. Each phase ends with a summary, file list, database changes, test results, known issues, updated docs and a commit.
+Status: **approved 2026-12-29**. Phases 0 and 1 are complete. Each phase ends with a summary, file list, database changes, test results, known issues, updated docs and a commit.
 
 ## 1. Proposed architecture
 
@@ -25,9 +25,10 @@ One Laravel application (a modular monolith). Business rules live in domain serv
 
 | Layer | Choice | Verified release, 2026-12-29 |
 |---|---|---|
-| Runtime | PHP 8.4 (minimum 8.3) | see decision D1 |
+| Runtime | PHP 8.4 (minimum 8.3) | tests run on both |
 | Framework | Laravel 13 | 13.49.0, PHP ^8.3 |
-| API auth | Sanctum | 4.5.0 |
+| API auth | Sanctum, added with the first API consumer | 4.5.0 |
+| Web auth | Laravel Fortify | 1.45 |
 | UI bridge | Inertia.js 3 | server 3.8.0, React adapter 3.12.0 |
 | UI | React 19 + TypeScript | Inertia 3 requires React 19, so not React 18 |
 | Styling | Tailwind CSS 4, logical properties | 4.3.5 |
@@ -76,24 +77,24 @@ Permissions are granular; these are the starting role presets.
 
 Automated feature tests for each module against MySQL (not SQLite, whose collation and full-text behaviour differ), a permission test per route, and Playwright browser checks at desktop and mobile widths in Urdu and English. Test data is synthetic; real personal data never enters the repository.
 
-## 5. Decisions needed
+## 5. Decisions made (2026-12-29)
 
-| # | Question | Recommendation |
+| # | Question | Decision |
 |---|---|---|
 | D1 | PHP version on the server | 8.4. Current releases of Pest 5, spatie/laravel-backup 10 and OpenSpout 5 require it. 8.3 works with older releases of these |
 | D2 | Hosting | A VPS in the institution's name. Queue workers and scheduled tasks are unreliable on shared hosting |
 
 ## 6. Information needed from the institution
 
-**Before Phase 1**
+**Answered:** English is the default language; the project owner is the first administrator; *Maahad ul Khalil Al Islami* is the official English spelling; the website's 22 departments and 6 branches are confirmed.
 
-- Q1. Default interface language: Urdu?
-- Q2. Who receives the first administrator account?
-- Q3. The website's metadata says *Maahad ul Khalil Al Islami*: is this the official English spelling? Please also send the original logo and wordmark files (SVG preferred), and confirm the right to use Jameel Noori Nastaleeq.
+**Outstanding from Phase 1**
+
+- Q3. The original logo and wordmark files (SVG preferred), and confirmation of the right to use Jameel Noori Nastaleeq.
 
 **Before Phase 2**
 
-- Q4. The website lists 6 branches (without the main Bahadurabad campus) and 22 "departments" that mix departments, courses, schools and services. Which are departments, which are courses, is the main campus also a branch, and what runs where?
+- Q4. The six branches do not include the main Bahadurabad campus. How should its students and staff be recorded: as a seventh branch, or another way? Also needed: which departments run at which branch, the courses and classes, and English department names.
 - Q5. Academic year basis: Hijri, Gregorian or both? (The website dates its magazine by Hijri month.) Exact student statuses in use.
 - Q6. The website shows women's and girls' programmes. Who may view these students' contacts, and should photos be stored at all?
 - Q7. Registration number format, and is Pakistan (+92) the right default country for phone numbers? Are national ID numbers required? They will not be collected unless you ask.

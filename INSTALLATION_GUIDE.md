@@ -1,0 +1,51 @@
+# Installation Guide
+
+For a development or test copy. For a live server, see [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md).
+
+## You need
+
+PHP 8.4 (8.3 also works) with `pdo_mysql`, `mbstring`, `xml`, `curl`, `intl`, `gd` and `zip`; Composer 2; Node 22; MySQL 8.0.16 or newer.
+
+## Steps
+
+1. Create a database and user in MySQL. Choose your own password.
+
+   ```sql
+   CREATE DATABASE maahad CHARACTER SET utf8mb4;
+   CREATE DATABASE maahad_test CHARACTER SET utf8mb4;
+   CREATE USER 'maahad'@'localhost' IDENTIFIED BY '...';
+   GRANT ALL ON maahad.* TO 'maahad'@'localhost';
+   GRANT ALL ON maahad_test.* TO 'maahad'@'localhost';
+   ```
+
+2. Install and configure.
+
+   ```sh
+   composer install
+   cp .env.example .env        # then set DB_PASSWORD
+   php artisan key:generate
+   npm ci && npm run build
+   php artisan migrate --seed
+   ```
+
+   Seeding adds permissions, the three starting roles, and the 22 departments and 6 branches. It creates no users and is safe to repeat.
+
+3. Create the first administrator. The command asks for name, email and password; nothing is stored in the code.
+
+   ```sh
+   php artisan app:create-admin
+   ```
+
+4. Run `php artisan serve` and open <http://localhost:8000>. At first sign-in the administrator sets up two-step verification with an authenticator app and saves the recovery codes.
+
+## Tests
+
+`php artisan test` uses the separate `maahad_test` database and **erases it on every run**.
+
+## Locked out?
+
+`php artisan app:recover-account` sets a temporary password and clears two-step verification. It needs access to the server.
+
+## Optional heading font
+
+Urdu headings use Noto Nastaliq Urdu. To use the website's Jameel Noori Nastaleeq, first confirm the licence, then place the file at `public/fonts/JameelNooriNastaleeq.woff2`. It is picked up automatically and is excluded from Git.

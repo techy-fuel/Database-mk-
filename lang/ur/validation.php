@@ -1,0 +1,35 @@
+<?php
+
+return [
+    'array' => ':attribute کی شکل درست نہیں۔',
+    'boolean' => ':attribute ہاں یا نہیں ہونا چاہیے۔',
+    'confirmed' => 'دونوں :attribute ایک جیسے نہیں۔',
+    'current_password' => 'موجودہ پاس ورڈ درست نہیں۔',
+    'different' => ':attribute پرانے سے مختلف ہونا چاہیے۔',
+    'email' => 'درست ای میل درج کریں۔',
+    'exists' => 'منتخب کردہ :attribute موجود نہیں۔',
+    'in' => 'منتخب کردہ :attribute درست نہیں۔',
+    'integer' => ':attribute عدد ہونا چاہیے۔',
+    'lowercase' => ':attribute چھوٹے حروف میں لکھیں۔',
+    'max' => ['string' => ':attribute :max حروف سے زیادہ نہ ہو۔', 'array' => ':attribute میں :max سے زیادہ اندراج نہ ہوں۔'],
+    'min' => ['string' => ':attribute کم از کم :min حروف کا ہو۔', 'array' => 'کم از کم :min :attribute منتخب کریں۔'],
+    'password' => [
+        'letters' => ':attribute میں کم از کم ایک حرف ہو۔',
+        'numbers' => ':attribute میں کم از کم ایک ہندسہ ہو۔',
+    ],
+    'present' => ':attribute موجود ہونا چاہیے۔',
+    'required' => ':attribute ضروری ہے۔',
+    'string' => ':attribute متن ہونا چاہیے۔',
+    'unique' => 'یہ :attribute پہلے سے موجود ہے۔',
+    'attributes' => [
+        'name' => 'نام',
+        'email' => 'ای میل',
+        'password' => 'پاس ورڈ',
+        'current_password' => 'موجودہ پاس ورڈ',
+        'roles' => 'کردار',
+        'scopes' => 'رسائی',
+        'permissions' => 'اجازتیں',
+        'is_active' => 'حیثیت',
+        'code' => 'کوڈ',
+    ],
+];
