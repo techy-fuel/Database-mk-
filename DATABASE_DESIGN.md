@@ -1,0 +1,187 @@
+# Database Design
+
+Status: **proposed**. No migration has been written. Target: MySQL 8, InnoDB, `utf8mb4` / `utf8mb4_0900_ai_ci`.
+
+## 1. Principles
+
+1. **One human, one `people` row.** Student, graduate, teacher and staff are *records attached to* a person, not separate copies of that person. A graduate who returns to teach keeps one profile.
+2. **History is added, not overwritten.** A transfer closes one enrolment and opens another.
+3. **Category is derived.** "Current student", "alumnus", "teacher" come from the attached records, so a stored label can never contradict them.
+4. **Every foreign key is enforced.** Lookup rows in use can be deactivated, not deleted (`RESTRICT`).
+5. **Merges and imports are transactional and traceable.** Nothing merges automatically on name similarity.
+
+## 2. Relationships
+
+```mermaid
+erDiagram
+  branches ||--o{ branch_department : offers
+  departments ||--o{ branch_department : "offered at"
+  departments ||--o{ courses : owns
+  courses ||--o{ classes : has
+  people ||--o{ person_contacts : has
+  people ||--o{ guardianships : "is ward in"
+  people ||--o{ student_records : has
+  student_records ||--o{ enrollments : "history of"
+  classes ||--o{ enrollments : places
+  academic_sessions ||--o{ enrollments : during
+  people ||--o| alumni_records : has
+  people ||--o{ graduations : earned
+  student_records |o--o{ graduations : "results in"
+  people ||--o{ employment_records : has
+  people ||--o{ communication_consents : gives
+  people ||--o{ event_registrations : makes
+  events ||--o{ event_registrations : has
+  audience_segments ||--o{ campaigns : targets
+  message_templates ||--o{ campaigns : uses
+  campaigns ||--o{ campaign_recipients : snapshots
+  campaign_recipients ||--o{ message_logs : attempts
+  import_batches ||--o{ import_records : contains
+  people |o--o{ import_records : "created or matched"
+  users ||--o{ user_scopes : "limited to"
+  users ||--o{ audit_logs : acts
+```
+
+## 3. Tables
+
+All tables have `id` (BIGINT) and timestamps unless noted. **SD** = soft deletes.
+
+### Access
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `users` SD | name, email (unique), password, person_id? , locale, is_active, two-factor columns, last_login_at | System login; most people never have one |
+| `roles`, `permissions` and pivots | standard `spatie/laravel-permission` tables | Code checks permissions, never role names |
+| `user_scopes` | user_id, department_id?, branch_id? | See section 4 |
+| `login_history` | user_id?, email_attempted, ip, user_agent, succeeded, occurred_at | Includes failures |
+| `sessions` | Laravel database sessions | Allows remote sign-out |
+
+### Organisation
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `branches` SD | code (unique), name_ur, name_en?, name_ar?, city, address, is_active | |
+| `departments` SD | code (unique), name_ur, name_en?, name_ar?, is_active | |
+| `branch_department` | branch_id, department_id (unique pair) | A department may run at several branches |
+| `courses` SD | department_id, code, names, is_active | |
+| `classes` SD | course_id, branch_id, names, sort_order, is_active | |
+| `academic_sessions` | name (unique), hijri_label?, starts_on, ends_on, is_current | Gregorian dates for logic, optional Hijri label for display |
+
+No branch, department or course will be seeded until the institution supplies the list.
+
+### People
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `people` SD | public_id (unique), full_name, full_name_latin?, father_name, name_search, father_name_search, gender?, date_of_birth?, city_id?, area?, address?, country_code?, photo_file_id?, notes?, merged_into_id?, created_by, updated_by | `*_search` hold normalised text, see section 5 |
+| `person_contacts` | person_id, type (mobile/whatsapp/email/landline), value_raw, value_normalized, belongs_to (self/guardian/other), is_primary, is_valid | Many per person. Indexed, **not** unique: siblings share a guardian's number |
+| `cities` | names, country_code | Avoids "Karachi / کراچی / Krachi" breaking city reports |
+| `guardianships` | person_id, guardian_name, relation, contact_id?, guardian_person_id?, is_primary | Needed for minors |
+| `person_associations` | person_id, association_type, department_id?, branch_id?, starts_on?, ends_on? | Donors, visitors, "other associated individuals" |
+| `custom_fields`, `custom_field_values` | key, label, data_type, applies_to, is_required, is_sensitive; person_id, value | Admin-configurable optional fields |
+| `files` | disk, path, original_name, mime, size, sha256, uploaded_by | Private disk; served by authorised routes only |
+
+`public_id` format, e.g. a prefix and sequence, is for the institution to decide. It never encodes category or branch, since both change.
+
+### Students and alumni
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `student_records` SD | person_id, registration_no? (unique), admitted_on?, admission_year, status (active/graduated/left/suspended), left_on?, leaving_reason? | A re-admitted student may have two |
+| `enrollments` | student_record_id, branch_id, department_id, course_id, class_id?, academic_session_id, starts_on, ends_on?, end_reason (promoted/transferred/completed/left) | The transfer and promotion history |
+| `graduations` | person_id, student_record_id?, department_id?, course_id?, graduation_year, certificate_no? | A person can graduate from Hifz and later from another course. `student_record_id` is null for old graduates with no student file |
+| `alumni_records` SD | person_id (unique), occupation?, organisation?, current_city_id?, current_country?, directory_visibility, engagement_notes? | Networking profile |
+| `alumni_engagements` | person_id, type, event_id?, occurred_on, note, recorded_by | Engagement history |
+
+### Employment
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `employment_records` SD | person_id, kind (teacher/staff), department_id?, branch_id?, designation, status, joined_on, ended_on? | One table instead of `teacher_records` + `staff_records`; see section 7 |
+| `employment_private` | employment_record_id (unique), encrypted confidential fields, previous_service | Separate table and permission, so it is not loaded by accident |
+
+### Events
+
+| Table | Key columns |
+|---|---|
+| `events` SD | title, description, starts_at, ends_at, location, branch_id?, audience_segment_id?, capacity?, status |
+| `event_registrations` | event_id, person_id (unique pair), registered_at, attendance (unknown/present/absent), marked_by |
+
+### Communication
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `communication_consents` | person_id, contact_id?, channel, purpose (promotional/institutional), status, source, consented_at?, withdrawn_at?, given_by (self/guardian), recorded_by | Append-only; the latest row is the current state |
+| `suppressions` | channel, value_normalized (unique pair), reason, created_at | Opt-out by *number*, so re-importing a person cannot undo it |
+| `audience_segments` | name, filter_json, created_by, approved_by?, approved_at? | Media Team may use approved segments only |
+| `message_templates` | channel, name, language, body, variables, purpose, provider_template_id?, provider_status | WhatsApp approval state mirrored from Meta |
+| `campaigns` SD | name, channel, purpose, segment_id, template_id, status, driver (mock/live), scheduled_at?, approved_by? | `driver` is stored so a mock campaign can never be reported as sent |
+| `campaign_recipients` | campaign_id, person_id, contact_id, status, skip_reason? | Unique (campaign_id, contact_id); snapshot at launch |
+| `message_logs` | campaign_recipient_id, attempt, provider_message_id? (unique), status, error_code?, queued/sent/delivered/read/failed timestamps | |
+| `webhook_events` | provider, dedupe_key (unique), payload, processed_at? | Makes repeated webhooks harmless |
+
+### Import, audit, settings
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `import_batches` | file_id, department_id?, branch_id?, target, column_mapping, status, row counts, uploaded_by, approved_by? | |
+| `import_records` | batch_id, row_number, raw_json, mapped_json, status (valid/invalid/duplicate/imported/skipped), errors_json, resolution?, person_id? | Every source row is kept and accounted for |
+| `duplicate_candidates` | person_a_id, person_b_id (unique pair), score, reasons_json, status, reviewed_by? | |
+| `person_merges` | kept_person_id, merged_person_id, snapshot_json, merged_by | Snapshot makes a wrong merge recoverable |
+| `saved_filters` | user_id, name, module, filter_json, is_shared | |
+| `export_logs` | user_id, module, filter_json, columns_json, row_count, format | |
+| `audit_logs` | user_id?, action, auditable type/id, old_values, new_values, ip, user_agent, created_at | No update/delete path in the application |
+| `system_settings` | key (unique), value, is_encrypted | API secrets stay in `.env`, not here |
+
+## 4. Row-level access
+
+- Permissions decide **what** a user may do; `user_scopes` decide **to whose records**.
+- A scope row with both columns set means that department *at that branch*. With only one set, it means all of that department, or all of that branch. No rows means no access, unless the user has `people.view-all`.
+- A person is visible to a department user if any enrolment, graduation, employment or association falls in scope. Attached records outside scope are hidden.
+- Applied in one shared query scope plus policies, so search, export, dashboard and API use the same rule.
+
+## 5. Search and duplicate detection
+
+Urdu text typed on different keyboards looks identical but differs in bytes. Before writing `*_search`, the application will:
+
+- map Arabic `ي ى` to `ی`, `ك` to `ک`, and `ه` forms to `ہ`;
+- strip diacritics, tatweel and zero-width characters;
+- collapse spaces, and lower-case Latin text.
+
+Phones are stored as typed and also in E.164 form. The default country is a system setting to be confirmed.
+
+| Signal | Outcome |
+|---|---|
+| Same registration number | Strong match: block, require resolution |
+| Same phone or email **and** similar name | Probable duplicate: warn |
+| Same name, father's name and date of birth | Probable duplicate: warn |
+| Same phone, different name | Possible family: information only |
+| Similar name alone | Never flagged as a match by itself |
+
+An authorised user always decides: create new, update existing, or skip.
+
+## 6. Indexes beyond keys
+
+- `people`: (name_search), (father_name_search), (city_id), FULLTEXT ngram (name_search, father_name_search)
+- `person_contacts`: (value_normalized, type), (person_id, type)
+- `enrollments`: (department_id, branch_id, ends_on), (student_record_id, starts_on)
+- `graduations`: (graduation_year, department_id)
+- `employment_records`: (kind, status, department_id)
+- `communication_consents`: (person_id, channel, purpose, id)
+- `campaign_recipients`: (campaign_id, status)
+- `audit_logs`: (auditable_type, auditable_id), (user_id, created_at)
+
+## 7. Differences from the suggested table list
+
+| Change | Reason |
+|---|---|
+| `teacher_records` + `staff_records` → `employment_records` | Same fields; a person moving between teaching and administration keeps one service history |
+| Added `enrollments` | Transfers cannot keep history if department sits on the student row |
+| Added `graduations` | One person may complete several courses |
+| Added `user_scopes` | Roles alone cannot express "this department at this branch" |
+| Added `suppressions` | An opt-out must survive deletion and re-import |
+| Added `duplicate_candidates`, `person_merges` | Needed for reviewable, reversible merging |
+| Added `guardianships` | Needed for minors' consent |
+
+## 8. Future modules
+
+Fees, attendance and examinations attach to `enrollments`; the parent portal attaches to `guardianships`; the student portal attaches to `users.person_id`. No tables are created for them now.

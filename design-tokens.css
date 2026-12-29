@@ -1,0 +1,65 @@
+/*
+ * Design tokens: معہد الخلیل الاسلامی management system
+ * STATUS: PROPOSED. Do not apply across the application before approval.
+ * Every colour was measured on https://maahadulkhalil.com/ on 2026-12-29.
+ * Sources: WEBSITE_BRAND_AUDIT.md. The warning ROLE is a proposal; its colours are from the site.
+ */
+:root {
+  /* Brand */
+  --color-primary: #487890;          /* site variable --teal */
+  --color-primary-hover: #3c6579;    /* site variable --teal-dark */
+  --color-primary-strong: #1f4a5a;
+  --color-primary-soft: #eaf2f5;
+  --color-secondary: #96632a;        /* "admission information" button */
+  --color-secondary-hover: #6b461a;
+  --color-secondary-soft: #f7f1e6;
+  --color-accent: #d8a055;           /* top strip, active menu item. Decoration only */
+
+  /* Surfaces */
+  --color-bg: #f4f4f6;
+  --color-bg-muted: #efefef;
+  --color-surface: #ffffff;
+
+  /* Text */
+  --color-text: #1a1a1a;
+  --color-text-muted: #555555;
+  --color-text-on-brand: #ffffff;
+  --color-link: #2b6b84;
+  --color-link-hover: #1f4a5a;
+
+  /* Lines */
+  --color-border: #e2e2e2;           /* dividers, card edges */
+  --color-border-input: #7a8a99;     /* site input border #cfd6d9 is too faint for controls */
+  --color-focus: #487890;
+
+  /* States */
+  --color-success: #2e7d4f;
+  --color-success-soft: #e7f4ec;
+  --color-error: #a3271b;
+  --color-error-soft: #fdecea;
+  --color-error-border: #f5c2bd;
+  --color-warning: #6b461a;          /* proposed role */
+  --color-warning-soft: #f7f1e6;     /* proposed role */
+
+  /* Type */
+  --font-display-ur: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif;
+  --font-ui-ur: "Noto Sans", "Noto Naskh Arabic", "Sakkal Majalla", sans-serif; /* Latin first, so digits match */
+  --font-ui-latin: "Noto Sans", system-ui, sans-serif; /* proposed: the site has no Latin brand font */
+  --leading-nastaliq: 1.9;
+  --leading-ui: 1.6;
+
+  /* Shape: the site's most common radii */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --shadow-card: 0 3px 12px rgba(0, 0, 0, 0.06);
+
+  /* Spacing: administrative layout, not taken from the site */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+}

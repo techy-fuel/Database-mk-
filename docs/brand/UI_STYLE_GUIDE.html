@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UI Component Style Guide (proposed)</title>
+<link rel="stylesheet" href="../../design-tokens.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-bg);color:var(--color-text);font:16px/var(--leading-ui) var(--font-ui-ur);border-top:10px solid var(--color-accent)}
+[dir=ltr]{font-family:var(--font-ui-latin);font-size:15px}
+main{max-width:1080px;margin:auto;padding:var(--space-6) var(--space-4)}
+h1,h2{font-family:var(--font-display-ur);font-weight:400;line-height:var(--leading-nastaliq);color:var(--color-primary-strong);margin:0}
+h1{font-size:32px}h2{font-size:24px;margin-block:var(--space-6) var(--space-2)}
+.note{color:var(--color-text-muted);margin:0}
+.card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-card);padding:var(--space-6)}
+.row{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center}
+.sw{width:122px;font:13px/1.5 var(--font-ui-latin)}.sw i{display:block;height:56px;border-radius:var(--radius-md);border:1px solid var(--color-border)}
+.btn{font:inherit;padding:8px 20px;border-radius:var(--radius-md);border:1px solid transparent;cursor:pointer;color:var(--color-text-on-brand);background:var(--color-primary)}
+.btn[dir=ltr]{font-family:var(--font-ui-latin)}
+.btn:hover{background:var(--color-primary-hover)}
+.btn.sec{background:var(--color-secondary)}.btn.sec:hover{background:var(--color-secondary-hover)}
+.btn.out{background:var(--color-surface);color:var(--color-primary-hover);border-color:var(--color-primary)}.btn.out:hover{background:var(--color-primary-soft)}
+.btn.del{background:var(--color-error)}
+.btn:disabled{background:var(--color-bg-muted);color:var(--color-text-muted);cursor:not-allowed}
+:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--space-4)}
+label{display:block;margin-block-end:var(--space-1)}
+input,select{width:100%;font:inherit;padding:9px 12px;border:1px solid var(--color-border-input);border-radius:var(--radius-md);background:var(--color-surface);color:inherit}
+input[aria-invalid]{border-color:var(--color-error)}
+.err{color:var(--color-error);margin:4px 0 0}
+.alert{border:1px solid var(--color-border);border-inline-start:4px solid;border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);margin-block:var(--space-2)}
+.ok{background:var(--color-success-soft);border-inline-start-color:var(--color-success)}
+.bad{background:var(--color-error-soft);border-inline-start-color:var(--color-error)}
+.warn{background:var(--color-warning-soft);border-inline-start-color:var(--color-accent);color:var(--color-warning)}
+.info{background:var(--color-primary-soft);border-inline-start-color:var(--color-primary)}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}
+th,td{text-align:start;padding:10px 12px;border-block-end:1px solid var(--color-border);white-space:nowrap}
+th{background:var(--color-bg-muted);font-weight:700}tbody tr:hover{background:var(--color-primary-soft)}
+.badge{border-radius:var(--radius-pill);padding:2px 12px;background:var(--color-primary-soft);color:var(--color-primary-strong)}
+.badge.g{background:var(--color-secondary-soft);color:var(--color-secondary-hover)}
+nav{background:var(--color-primary-strong);border-radius:var(--radius-lg);padding:var(--space-3);width:230px;font-family:var(--font-display-ur);font-size:20px;line-height:1.8}
+nav a{display:block;color:#fff;text-decoration:none;padding:2px 14px;border-inline-start:4px solid transparent;border-radius:var(--radius-sm)}
+nav a[aria-current]{background:var(--color-primary);border-inline-start-color:var(--color-accent)}
+.empty{text-align:center;color:var(--color-text-muted);padding:var(--space-8)}
+</style>
+</head>
+<body><main>
+<h1>معہد الخلیل الاسلامی</h1>
+<p class="note" dir="ltr">UI component style guide. Proposed, awaiting approval. Sample rows are placeholders, not real people. If Jameel Noori Nastaleeq is not installed on this computer, headings show in a fallback font.</p>
+
+<h2>رنگ</h2>
+<div class="card row" dir="ltr" id="sw"></div>
+
+<h2>بٹن</h2>
+<div class="card row"><button class="btn">محفوظ کریں</button><button class="btn sec">درآمد کریں</button><button class="btn out">منسوخ</button><button class="btn del">آرکائیو کریں</button><button class="btn" disabled>غیر فعال</button><button class="btn" dir="ltr">Save</button></div>
+
+<h2>فارم</h2>
+<div class="card grid">
+<div><label for="a">نام</label><input id="a" value="نمونہ نام"></div>
+<div><label for="b">موبائل نمبر</label><input id="b" dir="ltr" value="0300" aria-invalid="true" aria-describedby="be"><p class="err" id="be">نمبر نامکمل ہے</p></div>
+<div><label for="c">حیثیت</label><select id="c"><option>موجودہ طالب علم</option><option>فاضل</option></select></div>
+<div dir="ltr"><label for="d">Email</label><input id="d" type="email" placeholder="name@example.com"></div>
+</div>
+
+<h2>پیغامات</h2>
+<div class="card">
+<div class="alert ok">✓ ریکارڈ محفوظ ہو گیا</div>
+<div class="alert warn">! ممکنہ مکرر ریکارڈ ملا ہے، جائزہ لیں</div>
+<div class="alert bad">✕ فائل درآمد نہیں ہو سکی</div>
+<div class="alert info">i درآمد جاری ہے</div>
+</div>
+
+<h2>جدول اور مینو</h2>
+<div class="row" style="align-items:flex-start;flex-wrap:wrap">
+<nav aria-label="نمونہ"><a href="#sw">ڈیش بورڈ</a><a href="#sw" aria-current="page">افراد</a><a href="#sw">فضلاء</a><a href="#sw">درآمد</a></nav>
+<div class="card wrap" style="flex:1 1 420px;min-width:0"><table><thead><tr><th>نام</th><th>موبائل</th><th>زمرہ</th><th>سال</th></tr></thead><tbody>
+<tr><td>نمونہ الف</td><td><bdi dir="ltr">0300 0000000</bdi></td><td><span class="badge">طالب علم</span></td><td>2026</td></tr>
+<tr><td>نمونہ ب</td><td><bdi dir="ltr">0300 0000001</bdi></td><td><span class="badge g">فاضل</span></td><td>2019</td></tr>
+</tbody></table></div></div>
+
+<h2>خالی حالت</h2>
+<div class="card empty">کوئی ریکارڈ نہیں ملا۔ فلٹر تبدیل کر کے دوبارہ دیکھیں۔</div>
+</main>
+<script>
+const s=getComputedStyle(document.documentElement);
+for(const n of ['primary','primary-hover','primary-strong','primary-soft','secondary','secondary-hover','secondary-soft','accent','bg','bg-muted','surface','text','text-muted','link','border','border-input','success','success-soft','error','error-soft']){
+ const d=document.createElement('div');d.className='sw';const v=s.getPropertyValue('--color-'+n).trim();const i=document.createElement('i');i.style.background=v;d.append(i,n,document.createElement('br'),v);document.getElementById('sw').append(d)}
+</script>
+</body></html>

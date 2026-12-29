@@ -1,0 +1,110 @@
+# Development Roadmap
+
+Status: **proposed**, awaiting approval. Each phase ends with a summary, file list, database changes, test results, known issues, updated docs and a commit.
+
+## 1. Proposed architecture
+
+```mermaid
+flowchart LR
+  U[Browser: React + Inertia, RTL/LTR] -->|session + CSRF| W[Laravel application]
+  X[Future mobile app / portals] -->|Sanctum token| A[REST API /api/v1]
+  A --> S
+  W --> S[Domain services + policies + scopes]
+  S --> D[(MySQL 8)]
+  S --> F[Private file storage]
+  S --> Q[Queue]
+  Q --> K[Workers: imports, exports, campaigns]
+  K --> D
+  K --> M{Message driver}
+  M -->|default| MO[Mock driver]
+  M -->|credentials + switch| WA[WhatsApp Cloud API / SMTP]
+  WA -->|signed webhooks| W
+```
+
+One Laravel application (a modular monolith). Business rules live in domain services shared by web and API, so neither can bypass permissions.
+
+| Layer | Choice | Verified release, 2026-12-29 |
+|---|---|---|
+| Runtime | PHP 8.4 (minimum 8.3) | see decision D1 |
+| Framework | Laravel 13 | 13.49.0, PHP ^8.3 |
+| API auth | Sanctum | 4.5.0 |
+| UI bridge | Inertia.js 3 | server 3.8.0, React adapter 3.12.0 |
+| UI | React 19 + TypeScript | Inertia 3 requires React 19, so not React 18 |
+| Styling | Tailwind CSS 4, logical properties | 4.3.5 |
+| Database | MySQL 8 | |
+| Permissions | spatie/laravel-permission | 8.6.7 |
+| Spreadsheets | maatwebsite/excel | 4.0.8 |
+| Phone validation | giggsey/libphonenumber-for-php | 9.0.46 |
+| PDF | mPDF or headless Chromium | mPDF 8.3.2; choose after an Urdu Nastaliq rendering test |
+| Charts | Recharts | 3.11.3 |
+| Queue | Database driver first, Redis if volume requires | |
+
+The REST API starts with what is needed: webhooks, and read endpoints when a consumer exists. The admin interface uses Inertia routes and does not need a duplicate API.
+
+## 2. Phases
+
+| Phase | Scope | Done when |
+|---|---|---|
+| **0 Audit & planning** | Audit, brand extraction, architecture, schema | You approve the documents and palette |
+| **1 Foundation** | Laravel setup, CI, login, 2FA for administrators, login history, roles, permissions, scopes, audit log, users screen, layout, Urdu/English switching, tokens | A department user is refused other departments' data by automated test; layout is correct in RTL and LTR |
+| **2 Central database** | Branches, departments, courses, classes, sessions, people, contacts, guardians, students, enrolments, employment, search, saved filters | Transfer keeps history; search works across Urdu keyboard variants |
+| **3 Data migration** | Upload, preview, mapping, validation, duplicates, resolution, approval, history, error report, exports, merge tool | A large file imports on the queue; every row is accounted for |
+| **4 Alumni network** | Graduations, alumni profiles, directory, events, registration, attendance | A graduate links to the original student record with no second profile |
+| **5 Communication** | Consent, suppressions, segments, templates, campaigns, mock driver, email, WhatsApp driver, webhooks, retries | Tests prove no message reaches anyone without the required consent |
+| **6 Reporting** | Dashboard, charts, PDF/Excel reports | Every figure equals a query over fixture data |
+| **7 Security & QA** | Security review, permission matrix, load test, restore drill, deployment | A backup is restored to a clean server and checked |
+
+Consent and suppression tables are created in Phase 2, not 5, so the Phase 3 import can record consent source from the first file. Basic audit logging starts in Phase 1 for the same reason.
+
+## 3. Initial permission matrix
+
+Permissions are granular; these are the starting role presets.
+
+| Capability | Administration | Department user | Media team |
+|---|---|---|---|
+| People: view / create / edit | All | Assigned scope | Name and needed contact, approved audiences only |
+| Archive people | Yes | No | No |
+| Confidential employment data | Separate permission | No | No |
+| Import | Yes, and approve | If granted, scope only | No |
+| Export | Yes, logged | If granted, scope only, logged | Campaign reports without contact details |
+| Merge duplicates | Yes | Suggest only | No |
+| Segments | Create, approve | No | Create, request approval |
+| Campaigns | All | No | Create, manage; approval rule is decision Q9 |
+| Users, roles, settings, audit log | Yes | No | No |
+
+## 4. Testing
+
+Automated feature tests for each module against MySQL (not SQLite, whose collation and full-text behaviour differ), a permission test per route, and Playwright browser checks at desktop and mobile widths in Urdu and English. Test data is synthetic; real personal data never enters the repository.
+
+## 5. Decisions needed
+
+| # | Question | Recommendation |
+|---|---|---|
+| D1 | PHP version on the server | 8.4. Current releases of Pest 5, spatie/laravel-backup 10 and OpenSpout 5 require it. 8.3 works with older releases of these |
+| D2 | Hosting | A VPS in the institution's name. Queue workers and scheduled tasks are unreliable on shared hosting |
+
+## 6. Information needed from the institution
+
+**Before Phase 1**
+
+- Q1. Default interface language: Urdu?
+- Q2. Who receives the first administrator account?
+- Q3. The website's metadata says *Maahad ul Khalil Al Islami*: is this the official English spelling? Please also send the original logo and wordmark files (SVG preferred), and confirm the right to use Jameel Noori Nastaleeq.
+
+**Before Phase 2**
+
+- Q4. The website lists 6 branches (without the main Bahadurabad campus) and 22 "departments" that mix departments, courses, schools and services. Which are departments, which are courses, is the main campus also a branch, and what runs where?
+- Q5. Academic year basis: Hijri, Gregorian or both? (The website dates its magazine by Hijri month.) Exact student statuses in use.
+- Q6. The website shows women's and girls' programmes. Who may view these students' contacts, and should photos be stored at all?
+- Q7. Registration number format, and is Pakistan (+92) the right default country for phone numbers? Are national ID numbers required? They will not be collected unless you ask.
+
+**Before Phase 3**
+
+- Q8. Two or three real department spreadsheets, with personal details replaced, and the approximate total number of records.
+
+**Before Phase 5**
+
+- Q9. Must an administrator approve every campaign before it is sent?
+- Q10. Meta Business verification, WhatsApp number and email provider: do these exist?
+- Q11. Age at which a student consents personally rather than through a guardian, and legal advice for the applicable country.
+- Q12. Retention period for former students' and staff records.
