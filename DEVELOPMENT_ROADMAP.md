@@ -1,6 +1,6 @@
 # Development Roadmap
 
-Status: **approved 2026-12-29**. Phases 0 to 3 are complete. Each phase ends with a summary, file list, database changes, test results, known issues, updated docs and a commit.
+Status: **approved 2026-12-29**. Phases 0 to 4 are complete. Each phase ends with a summary, file list, database changes, test results, known issues, updated docs and a commit.
 
 ## 1. Proposed architecture
 
@@ -105,7 +105,13 @@ Automated feature tests for each module against MySQL (not SQLite, whose collati
 - Q8. Two or three real department spreadsheets, with personal details replaced, and the approximate total number of records. The import was built and tested with invented files only.
 - Q15. How long uploaded spreadsheets and their rows should be kept. They are kept until this is decided.
 
+**From Phase 4**
+
+- Q16. Should department users create events for their own department? Now they can only view events; administrators create them. It is one tick under Roles.
+
 **Before Phase 5**
+
+- Announcements to alumni and event participants need the messaging module, so they come with Phase 5.
 
 - Q9. Must an administrator approve every campaign before it is sent?
 - Q10. Meta Business verification, WhatsApp number and email provider: do these exist?

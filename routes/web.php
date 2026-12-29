@@ -2,10 +2,13 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ActivityController;
+use App\Http\Controllers\AlumniController;
 use App\Http\Controllers\AssociationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DuplicateController;
 use App\Http\Controllers\EmploymentController;
+use App\Http\Controllers\EventController;
+use App\Http\Controllers\GraduationController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\OrganisationController;
 use App\Http\Controllers\PeopleExportController;
@@ -44,6 +47,7 @@ Route::middleware('auth')->group(function () {
 
         Route::middleware('permission:'.Permissions::PEOPLE_VIEW)->whereNumber(['person', 'student', 'record', 'filter'])->group(function () {
             Route::get('/people', [PersonController::class, 'index'])->name('people.index');
+            Route::get('/alumni', [AlumniController::class, 'index'])->name('alumni.index');
             Route::get('/people/{person}', [PersonController::class, 'show'])->name('people.show');
             Route::get('/people/{person}/photo', [PhotoController::class, 'show'])->name('people.photo');
             Route::post('/saved-filters', [SavedFilterController::class, 'store'])->name('filters.store');
@@ -64,6 +68,12 @@ Route::middleware('auth')->group(function () {
                 Route::put('/people/{person}/employment/{record}', [EmploymentController::class, 'update'])->name('employment.update');
                 Route::post('/people/{person}/associations', [AssociationController::class, 'store'])->name('associations.store');
                 Route::put('/people/{person}/associations/{record}', [AssociationController::class, 'update'])->name('associations.update');
+                Route::post('/people/{person}/graduations', [GraduationController::class, 'store'])->name('graduations.store');
+                Route::put('/people/{person}/graduations/{record}', [GraduationController::class, 'update'])->name('graduations.update');
+                Route::delete('/people/{person}/graduations/{record}', [GraduationController::class, 'destroy'])->name('graduations.destroy');
+                Route::put('/people/{person}/alumni', [AlumniController::class, 'update'])->name('alumni.update');
+                Route::post('/people/{person}/engagements', [AlumniController::class, 'engage'])->name('engagements.store');
+                Route::delete('/people/{person}/engagements/{record}', [AlumniController::class, 'forget'])->name('engagements.destroy');
             });
 
             Route::middleware('permission:'.Permissions::PEOPLE_ARCHIVE)->group(function () {
@@ -95,6 +105,20 @@ Route::middleware('auth')->group(function () {
             Route::post('/duplicates/{candidate}/merge', [DuplicateController::class, 'merge'])->name('duplicates.merge');
             Route::post('/duplicates/{candidate}/dismiss', [DuplicateController::class, 'dismiss'])->name('duplicates.dismiss');
             Route::post('/merges/{merge}/undo', [DuplicateController::class, 'undo'])->name('merges.undo');
+        });
+
+        Route::middleware('permission:'.Permissions::EVENTS_VIEW)->whereNumber(['event', 'registration'])->group(function () {
+            Route::get('/events', [EventController::class, 'index'])->name('events.index');
+            Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show');
+            Route::middleware('permission:'.Permissions::EVENTS_MANAGE)->group(function () {
+                Route::post('/events', [EventController::class, 'store'])->name('events.store');
+                Route::put('/events/{event}', [EventController::class, 'update'])->name('events.update');
+                Route::middleware('permission:'.Permissions::PEOPLE_VIEW)->group(function () {
+                    Route::post('/events/{event}/registrations', [EventController::class, 'register'])->name('events.register');
+                    Route::put('/events/{event}/registrations/{registration}', [EventController::class, 'attendance'])->name('events.attendance');
+                    Route::delete('/events/{event}/registrations/{registration}', [EventController::class, 'unregister'])->name('events.unregister');
+                });
+            });
         });
 
         Route::get('/users', [UserController::class, 'index'])->middleware('permission:'.Permissions::USERS_VIEW)->name('users.index');

@@ -14,7 +14,7 @@ use Illuminate\Validation\Rule;
  */
 final class PersonSearch
 {
-    public const CATEGORIES = ['student', 'teacher', 'staff', 'associated'];
+    public const CATEGORIES = ['student', 'teacher', 'staff', 'associated', 'graduate'];
 
     public const STUDENT_STATUSES = ['active', 'suspended', 'graduated', 'left'];
 
@@ -31,6 +31,10 @@ final class PersonSearch
             'gender' => ['nullable', Rule::in(['male', 'female'])],
             'department' => $id, 'branch' => $id, 'course' => $id, 'class' => $id, 'session' => $id, 'city' => $id,
             'admission_year' => ['nullable', 'integer', 'between:1900,2200'],
+            // Hijri or Gregorian; the two ranges do not overlap.
+            'graduation_year' => ['nullable', 'integer', 'between:1300,2200'],
+            'occupation' => ['nullable', 'string', 'max:100'],
+            'country' => ['nullable', 'string', 'size:2'],
             'sort' => ['nullable', Rule::in(['full_name', 'father_name', 'created_at'])],
             'direction' => ['nullable', Rule::in(['asc', 'desc'])],
         ];
@@ -47,16 +51,27 @@ final class PersonSearch
             self::text($query, $scope, $f('search'));
         }
 
+        if (filled($f('occupation'))) {
+            $like = '%'.addcslashes(trim($f('occupation')), '%_\\').'%';
+            $query->whereHas('alumniRecord', fn ($q) => $q->where(fn ($w) => $w->where('occupation', 'like', $like)->orWhere('organisation', 'like', $like)));
+        }
+        $query->when($f('country'), fn ($q, $v) => $q->whereHas('alumniRecord', fn ($r) => $r->where('country', $v)));
+        if ($f('graduation_year') && $f('category') !== 'graduate') {
+            $query->whereIn('people.id', self::graduates($scope, ['graduation_year' => $f('graduation_year')], []));
+        }
+
         $place = array_filter(['department_id' => $f('department'), 'branch_id' => $f('branch')]);
         $studentOnly = array_filter($filters, fn ($v, $k) => $v && in_array($k, self::STUDENT_ONLY), ARRAY_FILTER_USE_BOTH) !== [];
-        $category = $f('category') ?? ($studentOnly || $f('status') ? 'student' : null);
+        // "Graduated" alone also means old graduates who have no student record here.
+        $category = $f('category') ?? ($studentOnly || ($f('status') && $f('status') !== 'graduated') ? 'student' : null);
 
-        if ($category || $place) {
+        if ($category || $place || $f('status')) {
             $sources = array_filter([
                 in_array($category, [null, 'student']) ? self::students($scope, $filters, $place) : null,
                 in_array($category, [null, 'teacher', 'staff']) ? self::filterAppointments($scope, 'employment_records', $place, $f('status'))
                     ->when($category, fn ($q, $v) => $q->where('kind', $v)) : null,
                 in_array($category, [null, 'associated']) ? self::filterAppointments($scope, 'person_associations', $place, $f('status')) : null,
+                in_array($category, [null, 'graduate']) ? self::graduates($scope, $filters, $place) : null,
             ]);
             $query->where(function (Builder $q) use ($sources) {
                 foreach ($sources as $source) {
@@ -94,6 +109,14 @@ final class PersonSearch
         }
 
         return $query;
+    }
+
+    private static function graduates(AccessScope $scope, array $filters, array $place): QueryBuilder
+    {
+        return $scope->limit(DB::table('graduations'), 'department_id', 'branch_id')->select('person_id')->where($place)
+            ->when($filters['course'] ?? null, fn ($q, $v) => $q->where('course_id', $v))
+            ->when($filters['graduation_year'] ?? null, fn ($q, $v) => $q->where($v < 1700 ? 'hijri_year' : 'graduation_year', $v))
+            ->when(! in_array($filters['status'] ?? null, [null, 'graduated']), fn ($q) => $q->whereRaw('1 = 0'));
     }
 
     private static function filterAppointments(AccessScope $scope, string $table, array $place, ?string $status): QueryBuilder

@@ -82,7 +82,7 @@ class UserManagementTest extends TestCase
 
     public function test_a_lesser_manager_cannot_touch_or_create_an_administrator(): void
     {
-        Role::create(['name' => 'office', 'guard_name' => 'web'])->givePermissionTo(['users.view', 'users.manage', 'organisation.view', 'people.view', 'people.manage']);
+        Role::create(['name' => 'office', 'guard_name' => 'web'])->givePermissionTo(['users.view', 'users.manage', 'organisation.view', 'people.view', 'people.manage', 'events.view']);
         $manager = User::factory()->withTwoFactor()->create()->assignRole('office');
         $admin = $this->admin();
 

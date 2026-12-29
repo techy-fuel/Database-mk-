@@ -1,5 +1,23 @@
 # Testing Report
 
+## Phase 4, 2026-12-29
+
+| Check | Result |
+|---|---|
+| Automated tests, MySQL 8.0, PHP 8.3 | 166 passed, 2,145 assertions |
+| Automated tests, MySQL 8.0, PHP 8.4 | Run on GitHub for every push; see the Actions tab |
+| Four browser journeys in Chromium | All 90 checks passed |
+| Directory with 6,000 invented alumni | Under 30 ms per query on the development machine |
+| Update of a database with an existing graduate | The graduation was created and linked |
+| TypeScript check, build, code style | Passed |
+| Known vulnerabilities (`composer audit`, `npm audit`) | None |
+
+**Covered:** graduating, correcting and undoing; old graduates with only a Hijri year; years that disagree; departments seeing only their own graduates and participants; places and audience; attendance before the day; event times on a device in another time zone; import of old graduates; export; merging and undoing with alumni data and attendance. Six screens were checked for overflow in Urdu at 1300 and 390 px.
+
+**Known issue:** notes and problems on import rows are stored in the language of the person who checked the file, so another user may see them in the other language.
+
+**Not tested:** two people registering for the last place at the same moment (the event is locked for this, but it was not measured), Firefox and Safari, screen readers, a real server.
+
 ## Phase 3, 2026-12-29
 
 | Check | Result |

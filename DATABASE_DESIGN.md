@@ -161,6 +161,20 @@ The 22 departments and 6 branches from the website were confirmed on 2026-12-29 
 
 A merge moves records, new contacts, guardians and consent history to the kept person and fills only empty details. The other row stays, hidden, with `merged_into_id` set. Phase 5 must treat a withdrawn consent on either of two merged people as withdrawn.
 
+### Changes made while building Phase 4
+
+| Change | Reason |
+|---|---|
+| `graduations` has `branch_id`, and `student_record_id` is unique | Needed for the department and branch limit; one student record gives one graduation |
+| `graduations.hijri_year`; a check constraint asks for at least one year | Old records often have only the Hijri year. It is never converted, because one Hijri year touches two Gregorian years |
+| Alumni are people with a graduation; `alumni_records` holds only occupation, organisation and country | No second profile, and no status that could disagree |
+| No `current_city_id` | `people.city_id` already says where a person lives |
+| No `directory_visibility` | The directory is internal and follows people access. It will be needed if a public directory is ever wanted |
+| `alumni_engagements` has no `event_id` | Attendance is read from `event_registrations` instead of being copied |
+| `events.audience` is a category instead of a segment | Segments come with Phase 5 |
+| `events` has `department_id` and no soft delete | Decides who may change it; events are cancelled, never deleted |
+| Times are stored in Karachi time | `APP_TIMEZONE`; Pakistan has no daylight saving time |
+
 ## 4. Row-level access
 
 - Permissions decide **what** a user may do; `user_scopes` decide **to whose records**.

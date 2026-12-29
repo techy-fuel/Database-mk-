@@ -11,6 +11,7 @@ use App\Models\ImportRecord;
 use App\Models\Person;
 use App\Models\User;
 use App\Support\AccessScope;
+use App\Support\Alumni;
 use App\Support\DuplicateFinder;
 use App\Support\Normalize;
 use App\Support\PersonWriter;
@@ -205,6 +206,9 @@ final class Importer
 
         if ($this->hasRecord($person, $input)) {
             $notes[] = __('messages.import_has_record');
+            if ($input['record'] === 'graduation') {
+                $this->profile($person, $input);
+            }
         } else {
             $this->attach($person, $input);
         }
@@ -219,6 +223,8 @@ final class Importer
                 ->orWhereIn('status', $input['status'] === 'active' || $input['status'] === 'suspended' ? ['active', 'suspended'] : [$input['status']]))->exists(),
             'employment' => $person->employmentRecords()->where(['kind' => $input['kind'], 'department_id' => $input['department_id'], 'branch_id' => $input['branch_id']])
                 ->when(! $input['ended_on'], fn ($q) => $q->whereNull('ended_on'))->exists(),
+            'graduation' => $person->graduations()->where('department_id', $input['department_id'])->where(fn ($q) => $q->where(fn ($y) => $y->whereNotNull('graduation_year')->where('graduation_year', $input['graduation_year']))
+                ->orWhere(fn ($y) => $y->whereNotNull('hijri_year')->where('hijri_year', $input['hijri_year'])))->exists(),
             'association' => $person->associations()->where(['association_type' => $input['association_type'], 'department_id' => $input['department_id'], 'branch_id' => $input['branch_id']])->exists(),
         };
     }
@@ -226,6 +232,9 @@ final class Importer
     private function attach(Person $person, array $input): void
     {
         $this->reader->attach($input)($person);
+        if ($input['record'] === 'graduation') {
+            $this->profile($person, $input);
+        }
         if ($input['record'] === 'student' && $input['status'] !== 'active') {
             $student = $person->studentRecords()->first();
             $closed = in_array($input['status'], ['graduated', 'left']);
@@ -233,6 +242,17 @@ final class Importer
                 $student->enrollments()->first()->update(['ends_on' => $input['ended_on'], 'end_reason' => $input['status'] === 'left' ? 'left' : 'completed']);
             }
             $student->update(['status' => $input['status'], 'left_on' => $closed ? $input['ended_on'] : null]);
+            Alumni::follow($student->refresh());
+        }
+    }
+
+    /** Only what is not known yet. */
+    private function profile(Person $person, array $input): void
+    {
+        $known = array_filter($person->alumniRecord()->first()?->only('occupation', 'organisation', 'country') ?? [], filled(...));
+        $data = array_filter([...array_intersect_key($input, array_flip(['occupation', 'organisation', 'country'])), ...$known], filled(...));
+        if ($data !== []) {
+            Alumni::saveProfile($person, $data);
         }
     }
 

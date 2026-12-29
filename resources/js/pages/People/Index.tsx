@@ -1,6 +1,7 @@
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
-import { ConfirmDialog, Empty, Field, Ltr, Modal, Pagination, Select, UnitName } from '@/components/ui';
+import { ConfirmDialog, Empty, Field, Ltr, Pagination, Select, UnitName } from '@/components/ui';
+import ExportDialog from '@/components/ExportDialog';
 import { sessionName, text, useOptionList, type Options, type Values } from '@/components/records';
 import AppLayout from '@/layouts/AppLayout';
 import { useApp, type Paginated, type Unit } from '@/lib/app';
@@ -8,13 +9,11 @@ import { useApp, type Paginated, type Unit } from '@/lib/app';
 type Rec = { kind: string; status: string; title: string | null; department_id: number | null; branch_id: number | null };
 type Row = { id: number; full_name: string; full_name_latin: string | null; father_name: string | null; phone: string | null; city: Unit | null; records: Rec[] };
 type Saved = { id: number; name: string; filters: Values };
-const exportColumns = ['id', 'full_name', 'full_name_latin', 'father_name', 'gender', 'date_of_birth', 'mobile', 'whatsapp', 'landline', 'email', 'city', 'area', 'address', 'category', 'status', 'registration_no', 'admission_year', 'department', 'branch', 'course', 'class', 'session', 'designation'];
-const exportDefault = ['full_name', 'father_name', 'mobile', 'category', 'status', 'registration_no', 'department', 'branch'];
 
 type Props = { people: Paginated<Row>; filters: Values; options: Options & { cities: Unit[] }; saved: Saved[] };
 
-const keys = ['search', 'category', 'status', 'department', 'branch', 'gender', 'course', 'class', 'session', 'city', 'admission_year', 'archived'];
-const more = ['gender', 'course', 'class', 'session', 'city', 'admission_year', 'archived'];
+const keys = ['search', 'category', 'status', 'department', 'branch', 'gender', 'course', 'class', 'session', 'city', 'admission_year', 'graduation_year', 'archived'];
+const more = ['gender', 'course', 'class', 'session', 'city', 'admission_year', 'graduation_year', 'archived'];
 
 export default function Index({ people, filters, options, saved }: Props) {
     const { t, can } = useApp();
@@ -23,7 +22,6 @@ export default function Index({ people, filters, options, saved }: Props) {
     const [form, setForm] = useState(from(filters));
     const [name, setName] = useState('');
     const [exporting, setExporting] = useState(false);
-    const [chosen, setChosen] = useState(exportDefault);
     const [deleting, setDeleting] = useState<Saved | null>(null);
     const set = (change: Values) => setForm({ ...form, ...change });
     const clean = (f: Values) => Object.fromEntries(Object.entries(f).filter(([, v]) => v)) as Values;
@@ -69,6 +67,7 @@ export default function Index({ people, filters, options, saved }: Props) {
                         {select('session', t.session, t.anySession, options.sessions.map((s) => <option key={s.id} value={s.id}>{sessionName(s)}</option>))}
                         {select('city', t.city, t.anyCity, list(options.cities, form.city))}
                         <Field label={t.admissionYear} type="number" min={1900} max={2200} value={form.admission_year} onChange={(e) => set({ admission_year: e.target.value })} />
+                        <Field label={`${t.graduationYear} (${t.yearFilterHelp})`} type="number" min={1300} max={2200} value={form.graduation_year} onChange={(e) => set({ graduation_year: e.target.value })} />
                         {can('people.archive') && <label className="flex items-center gap-2"><input type="checkbox" checked={form.archived === '1'} onChange={(e) => set({ archived: e.target.checked ? '1' : '' })} />{t.archivedOnly}</label>}
                     </div>
                 </details>
@@ -139,20 +138,7 @@ export default function Index({ people, filters, options, saved }: Props) {
                 )}
                 <Pagination page={people} />
             </section>
-            {exporting && (
-                <Modal title={`${t.exportExcel} (${people.total})`} onClose={() => setExporting(false)}>
-                    <p className="muted mb-4">{t.exportHelp}</p>
-                    <div className="grid gap-2 sm:grid-cols-3">
-                        {exportColumns.map((c) => (
-                            <label key={c} className="flex items-center gap-2"><input type="checkbox" checked={chosen.includes(c)} onChange={(e) => setChosen(e.target.checked ? [...chosen, c] : chosen.filter((x) => x !== c))} />{t.importFields[c]}</label>
-                        ))}
-                    </div>
-                    <div className="mt-5 flex justify-end gap-3">
-                        <button type="button" className="btn btn-outline" onClick={() => setExporting(false)}>{t.cancel}</button>
-                        {chosen.length > 0 && <a className="btn" href={`/people/export?${new URLSearchParams([...Object.entries(clean(filters)), ...chosen.map((c) => ['columns[]', c])])}`} onClick={() => setExporting(false)}>{t.download}</a>}
-                    </div>
-                </Modal>
-            )}
+            {exporting && <ExportDialog total={people.total} filters={clean(filters)} onClose={() => setExporting(false)} />}
             <ConfirmDialog open={!!deleting} title={t.deleteFilter} text={deleting?.name ?? ''} onClose={() => setDeleting(null)}
                 onConfirm={() => router.delete(`/saved-filters/${deleting!.id}`, { preserveScroll: true, onFinish: () => setDeleting(null) })} />
         </AppLayout>

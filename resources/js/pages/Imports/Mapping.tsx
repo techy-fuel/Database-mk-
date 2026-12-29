@@ -9,7 +9,7 @@ export type MappingData = {
 };
 export type ImportOptions = { date_order?: string; add_cities?: boolean; defaults?: Values; empty_rows?: number; columns?: (string | null)[]; kind?: string } | null;
 
-const blank = { department_id: '', branch_id: '', course_id: '', class_id: '', academic_session_id: '', starts_on: '', ended_on: '', gender: '', status: '', designation: '', association_type: '' };
+const blank = { department_id: '', branch_id: '', course_id: '', class_id: '', academic_session_id: '', starts_on: '', ended_on: '', gender: '', status: '', designation: '', association_type: '', graduation_year: '' };
 
 export default function Mapping({ id, mapping, saved, label }: { id: number; mapping: MappingData; saved: ImportOptions; label: (field: string) => string }) {
     const { t } = useApp();
@@ -90,8 +90,8 @@ export default function Mapping({ id, mapping, saved, label }: { id: number; map
                     )}
                     {(kind === 'teacher' || kind === 'staff') && <Field label={t.importFields.designation} value={defaults.designation} error={under.designation} maxLength={255} onChange={(e) => set({ designation: e.target.value })} />}
                     {kind === 'associated' && <Field label={t.importFields.association_type} value={defaults.association_type} error={under.association_type} maxLength={100} onChange={(e) => set({ association_type: e.target.value })} />}
-                    <Field label={t.startedOn} type="date" value={defaults.starts_on} error={under.starts_on} onChange={(e) => set({ starts_on: e.target.value })} />
-                    <Field label={t.endedOn} type="date" value={defaults.ended_on} error={under.ended_on} onChange={(e) => set({ ended_on: e.target.value })} />
+                    {kind === 'graduate' ? <Field label={`${t.graduationYear} (${t.yearFilterHelp})`} type="number" min={1300} max={2200} value={defaults.graduation_year} error={under.graduation_year} onChange={(e) => set({ graduation_year: e.target.value })} /> : <><Field label={t.startedOn} type="date" value={defaults.starts_on} error={under.starts_on} onChange={(e) => set({ starts_on: e.target.value })} />
+                    <Field label={t.endedOn} type="date" value={defaults.ended_on} error={under.ended_on} onChange={(e) => set({ ended_on: e.target.value })} /></>}
                     <Select label={t.gender} value={defaults.gender} error={under.gender} onChange={(e) => set({ gender: e.target.value })}>
                         <option value="">{t.none}</option>{Object.entries(t.genders).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                     </Select>

@@ -327,4 +327,31 @@ class ImportTest extends TestCase
         (new ProcessImport($batch->id))->handle();
         $this->assertSame(2, Person::count());
     }
+
+    public function test_old_graduates_are_imported_with_hijri_or_gregorian_years(): void
+    {
+        $admin = $this->admin();
+        $rows = [['احمد', 'محمود', '۱۴۴۵ھ', 'Pakistan', 'Teacher'], ['بلال', 'یوسف', '2019', 'سعودی عرب', ''], ['عمر', 'خالد', 'پرانا', 'Nowhere', '']];
+        $batch = $this->upload($admin, [['نام', 'ولدیت', 'سال فراغت', 'ملک', 'پیشہ'], ...$rows]);
+        $change = ['kind' => 'graduate', 'columns' => ['full_name', 'father_name', 'graduation_year', 'country', 'occupation']];
+        $place = ['department_id' => $this->department('darul-ifta')->id];
+        $this->post("/imports/$batch->id/check", ['defaults' => $place, ...$change] + $this->settings())->assertSessionHasNoErrors();
+        $this->assertEqualsCanonicalizing(['graduation_year', 'country'], array_values(array_intersect(array_keys($this->row($batch, 4)->errors), ['graduation_year', 'country'])));
+        $this->approve($batch);
+
+        $this->assertSame(2, Person::count());
+        $this->assertDatabaseHas('graduations', ['hijri_year' => 1445, 'graduation_year' => null, 'department_id' => $place['department_id'], 'student_record_id' => null]);
+        $this->assertDatabaseHas('graduations', ['graduation_year' => 2019, 'hijri_year' => null]);
+        $this->assertDatabaseHas('alumni_records', ['country' => 'PK', 'occupation' => 'Teacher']);
+        $this->assertDatabaseHas('alumni_records', ['country' => 'SA']);
+
+        // The same list again completes the person instead of adding a second graduation.
+        $again = $this->upload($admin, [['x'], ['احمد', 'محمود', '1445', 'India', 'Writer']]);
+        $this->post("/imports/$again->id/check", ['defaults' => $place, ...$change] + $this->settings())->assertSessionHasNoErrors();
+        $row = $this->row($again, 2);
+        $this->put("/imports/$again->id/rows/$row->id/decision", ['resolution' => 'update', 'person_id' => $row->matches[0]['person_id']])->assertSessionHasNoErrors();
+        $this->approve($again);
+        $this->assertDatabaseCount('graduations', 2);
+        $this->assertDatabaseHas('alumni_records', ['country' => 'PK', 'occupation' => 'Teacher']);
+    }
 }

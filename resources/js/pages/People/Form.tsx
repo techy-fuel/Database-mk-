@@ -1,7 +1,7 @@
 import { Link, useForm } from '@inertiajs/react';
 import { Card, Field, Select, Submit, TextArea } from '@/components/ui';
 import {
-    AssociationFields, EmploymentFields, PlacementFields, StudentFields, emptyAssociation, emptyEmployment, emptyPlacement, emptyStudent, text, useOptionList,
+    AssociationFields, EmploymentFields, GraduationFields, PlacementFields, StudentFields, emptyAssociation, emptyEmployment, emptyGraduation, emptyPlacement, emptyStudent, text, useOptionList,
     type Options, type Values,
 } from '@/components/records';
 import AppLayout from '@/layouts/AppLayout';
@@ -24,6 +24,7 @@ const blank: Record<string, (o: Options) => Values> = {
     '': () => ({}),
     student: (o) => ({ ...emptyStudent, ...emptyPlacement(o) }),
     employment: () => ({ ...emptyEmployment, department_id: '', branch_id: '' }),
+    graduation: () => ({ ...emptyGraduation }),
     association: () => ({ ...emptyAssociation, department_id: '', branch_id: '' }),
 };
 
@@ -122,6 +123,7 @@ export default function Form({ person, cities, fields, options }: Props) {
                                     <option value="">{t.choose}</option>
                                     <option value="student">{t.categories.student}</option>
                                     <option value="employment">{t.categories.teacher} / {t.categories.staff}</option>
+                                    <option value="graduation">{t.categories.graduate}</option>
                                     <option value="association">{t.categories.associated}</option>
                                 </Select>
                             </div>
@@ -133,6 +135,7 @@ export default function Form({ person, cities, fields, options }: Props) {
                                 </>
                             )}
                             {data.record === 'employment' && <EmploymentFields data={data.first} set={setFirst} errors={errors} options={options} />}
+                            {data.record === 'graduation' && <GraduationFields data={data.first} set={setFirst} errors={errors} options={options} />}
                             {data.record === 'association' && <AssociationFields data={data.first} set={setFirst} errors={errors} options={options} />}
                         </div>
                     </Card>

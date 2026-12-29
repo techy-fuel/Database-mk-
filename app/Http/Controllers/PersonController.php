@@ -8,12 +8,14 @@ use App\Models\City;
 use App\Models\CustomField;
 use App\Models\DuplicateCandidate;
 use App\Models\EmploymentRecord;
+use App\Models\Graduation;
 use App\Models\Person;
 use App\Models\PersonAssociation;
 use App\Models\PersonMerge;
 use App\Models\SavedFilter;
 use App\Models\StudentRecord;
 use App\Support\AccessScope;
+use App\Support\Alumni;
 use App\Support\DuplicateFinder;
 use App\Support\Permissions;
 use App\Support\PersonSearch;
@@ -41,7 +43,7 @@ class PersonController extends Controller
 
         $people = PersonSearch::query($scope, $filters)
             ->when($archived, fn ($q) => $q->onlyTrashed()->whereNull('merged_into_id'))
-            ->with(['contacts', 'city', 'studentRecords.enrollments', 'employmentRecords', 'associations'])
+            ->with(['contacts', 'city', 'studentRecords.enrollments', 'employmentRecords', 'associations', 'graduations'])
             ->orderBy($filters['sort'] ?? 'full_name', $filters['direction'] ?? 'asc')->orderBy('id')
             ->paginate(25)->withQueryString()
             ->through(fn (Person $p) => $this->row($p, $scope));
@@ -73,7 +75,7 @@ class PersonController extends Controller
             return redirect()->route('people.show', $person->merged_into_id);
         }
         $person->load([
-            'contacts', 'guardianships', 'city', 'customFieldValues', 'studentRecords.enrollments', 'employmentRecords', 'associations',
+            'contacts', 'guardianships', 'city', 'customFieldValues', 'studentRecords.enrollments', 'employmentRecords', 'associations', 'graduations', 'alumniRecord',
         ]);
         $manageable = ! $person->trashed() && $user->can(Permissions::PEOPLE_MANAGE)
             && $scope->people(Person::query(), true)->whereKey($person->id)->exists();
@@ -93,6 +95,8 @@ class PersonController extends Controller
             $jobs->load('private');
         }
 
+        $graduations = $person->graduations->filter($inScope)->values();
+
         return Inertia::render('People/Show', [
             'person' => [
                 ...$person->only('id', 'full_name', 'full_name_latin', 'father_name', 'gender', 'area', 'address', 'notes'),
@@ -107,6 +111,19 @@ class PersonController extends Controller
             'students' => $students,
             'jobs' => $jobs,
             'associations' => $person->associations->filter($inScope)->values(),
+            'graduations' => $graduations,
+            'alumni' => $graduations->isEmpty() ? null : [
+                'profile' => (object) ($person->alumniRecord?->only('occupation', 'organisation', 'country') ?? []),
+                'engagements' => $person->engagements()->with('recorder')->get()->map(fn ($e) => [
+                    ...$e->only('id', 'type', 'note'), 'occurred_on' => $e->occurred_on->toDateString(), 'by' => $e->recorder?->name,
+                ]),
+            ],
+            'events' => $user->can(Permissions::EVENTS_VIEW)
+                ? $person->eventRegistrations()->with('event')->get()->sortByDesc('event.starts_at')->map(fn ($r) => [
+                    'id' => $r->event_id, 'title' => $r->event->title, 'status' => $r->event->status, 'attendance' => $r->attendance, 'starts_at' => $r->event->starts_at->format('Y-m-d\TH:i'),
+                ])->values() : [],
+            'countries' => $graduations->isNotEmpty() && $manageable ? Alumni::countries() : [],
+            'cities' => $graduations->isNotEmpty() && $manageable ? City::where('is_active', true)->orWhere('id', $person->city_id)->orderBy('name_en')->get() : [],
             'fields' => CustomField::orderBy('id')->get(),
             'options' => Placement::options($scope),
             'manageable' => $manageable,
@@ -121,12 +138,13 @@ class PersonController extends Controller
     {
         $data = PersonWriter::validate($request->all(), null);
         $scope = AccessScope::for($request->user());
-        $first = $request->validate(['record' => ['required', Rule::in(['student', 'employment', 'association'])]])['record'];
+        $first = $request->validate(['record' => ['required', Rule::in(['student', 'employment', 'association', 'graduation'])]])['record'];
         // Every person starts with one record; without it no department could see them.
         $attach = match ($first) {
             'student' => app(StudentController::class)->prepare($request->all(), $scope),
             'employment' => app(EmploymentController::class)->prepare($request->all(), $scope),
             'association' => app(AssociationController::class)->prepare($request->all(), $scope),
+            'graduation' => app(GraduationController::class)->prepare($request->all(), $scope),
         };
 
         $matches = array_filter(DuplicateFinder::match(DuplicateFinder::keys([...$data, 'registration_no' => null])), fn ($m) => $m['reason'] !== 'family');
@@ -212,6 +230,7 @@ class PersonController extends Controller
                 ->map(fn ($x) => $place('student', $x[0]->status, $x[1], $x[0]->registration_no)))
             ->concat($p->employmentRecords->filter($inScope)->map(fn (EmploymentRecord $r) => $place($r->kind, $r->ended_on ? 'left' : 'active', $r, $r->designation)))
             ->concat($p->associations->filter($inScope)->map(fn (PersonAssociation $r) => $place('associated', $r->ended_on ? 'left' : 'active', $r, $r->association_type)))
+            ->concat($p->graduations->whereNull('student_record_id')->filter($inScope)->map(fn (Graduation $r) => $place('graduate', 'graduated', $r, $r->yearLabel())))
             ->values();
     }
 

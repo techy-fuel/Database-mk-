@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\Person;
 use App\Models\StudentRecord;
 use App\Support\AccessScope;
+use App\Support\Alumni;
 use App\Support\Placement;
 use Closure;
 use Illuminate\Http\RedirectResponse;
@@ -118,7 +119,8 @@ class StudentController extends Controller
         DB::transaction(function () use ($action, $person, $student, $work) {
             $old = $this->snapshot($student);
             $work();
-            $new = $this->snapshot($student->refresh());
+            Alumni::follow($student->refresh());
+            $new = $this->snapshot($student);
             if ($old !== $new) {
                 AuditLog::record($action, $person, $old, $new);
             }

@@ -74,7 +74,7 @@ class SetupTest extends TestCase
         $role->revokePermissionTo('organisation.view');
 
         $this->seed(DatabaseSeeder::class);
-        $this->assertEqualsCanonicalizing(['people.view', 'people.manage'], $role->fresh()->permissions->pluck('name')->all());
+        $this->assertEqualsCanonicalizing(['people.view', 'people.manage', 'events.view'], $role->fresh()->permissions->pluck('name')->all());
         $this->assertSame(22, Department::count());
         $this->assertSame(7, Branch::count());
     }

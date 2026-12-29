@@ -4,16 +4,18 @@ import AppLayout from '@/layouts/AppLayout';
 import { useApp } from '@/lib/app';
 
 type Props = {
-    counts: { students?: number; teachers?: number; staff?: number; departments?: number; branches?: number; users?: number };
+    counts: { students?: number; teachers?: number; staff?: number; alumni?: number; departments?: number; branches?: number; users?: number };
+    events: { id: number; title: string; location: string | null; starts_at: string }[] | null;
     signIns: { id: number; event: string; ip: string | null; occurred_at: string }[];
 };
 
-export default function Dashboard({ counts, signIns }: Props) {
-    const { t, date } = useApp();
+export default function Dashboard({ counts, signIns, events }: Props) {
+    const { t, date, moment } = useApp();
     const tiles: [string, number | undefined, string][] = [
         [t.currentStudents, counts.students, '/people?category=student&status=active'],
         [t.currentTeachers, counts.teachers, '/people?category=teacher&status=active'],
         [t.currentStaff, counts.staff, '/people?category=staff&status=active'],
+        [t.alumni, counts.alumni, '/alumni'],
         [t.departments, counts.departments, '/organisation'],
         [t.branches, counts.branches, '/organisation'],
         [t.activeUsers, counts.users, '/users?status=active'],
@@ -31,6 +33,19 @@ export default function Dashboard({ counts, signIns }: Props) {
                     </Link>
                 ))}
             </div>
+            {events && (
+                <Card title={t.upcomingEvents}>
+                    {events.length === 0 && <p className="muted">{t.noEvents}</p>}
+                    <ul className="divide-y divide-[var(--color-border)]">
+                        {events.map((e) => (
+                            <li key={e.id} className="flex flex-wrap justify-between gap-x-6 py-2">
+                                <Link className="link" href={`/events/${e.id}`}><bdi>{e.title}</bdi></Link>
+                                <span className="muted">{moment(e.starts_at)}{e.location && <> · <bdi>{e.location}</bdi></>}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </Card>
+            )}
             <Card title={t.recentSignIns}>
                 <ul className="divide-y divide-[var(--color-border)]">
                     {signIns.map((s) => (

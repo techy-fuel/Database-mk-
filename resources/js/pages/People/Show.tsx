@@ -1,12 +1,12 @@
-import { Link, router, useForm } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useRef, useState, type ReactNode } from 'react';
-import { Card, ConfirmDialog, Field, Ltr, Modal, Select, Submit, UnitName } from '@/components/ui';
+import { Card, ConfirmDialog, Field, Ltr, Select, TextArea, UnitName } from '@/components/ui';
 import {
-    AssociationFields, EmploymentFields, PlacementFields, StudentFields, emptyAssociation, emptyEmployment, emptyPlacement, emptyStudent, sessionName, text, today,
-    type Options, type Values,
+    AssociationFields, EmploymentFields, GraduationFields, PlacementFields, RecordDialog, StudentFields, emptyGraduation, pick, useOptionList, CountryOptions, GraduationYear, emptyAssociation, emptyEmployment, emptyPlacement, emptyStudent, sessionName, text, today,
+    type FieldsProps, type Options, type Values,
 } from '@/components/records';
 import AppLayout from '@/layouts/AppLayout';
-import { useApp, type Unit } from '@/lib/app';
+import { useApp, type SharedProps, type Unit } from '@/lib/app';
 import type { CustomField } from './Form';
 
 type Id = number | null;
@@ -15,7 +15,15 @@ type Student = { id: number; registration_no: string | null; admitted_on: string
 type Job = { id: number; kind: string; designation: string; department_id: Id; branch_id: Id; joined_on: string | null; ended_on: string | null; private?: { previous_service: string | null; confidential_notes: string | null } | null };
 type Association = { id: number; association_type: string; department_id: Id; branch_id: Id; starts_on: string | null; ended_on: string | null };
 type Contact = { id: number; type: string; value_normalized: string; belongs_to: string; is_primary: boolean; is_valid: boolean };
+type Graduation = { id: number; student_record_id: Id; department_id: number; branch_id: Id; course_id: Id; graduation_year: Id; hijri_year: Id; certificate_no: string | null };
+type Engagement = { id: number; type: string; occurred_on: string; note: string; by: string | null };
+type Profile = { occupation?: string | null; organisation?: string | null; country?: string | null };
 type Props = {
+    graduations: Graduation[];
+    alumni: { profile: Profile; engagements: Engagement[] } | null;
+    events: { id: number; title: string; status: string; attendance: string; starts_at: string }[];
+    countries: string[];
+    cities: Unit[];
     person: {
         id: number; full_name: string; full_name_latin: string | null; father_name: string | null; gender: string | null; date_of_birth: string | null;
         area: string | null; address: string | null; notes: string | null; city: Unit | null; has_photo: boolean; archived: boolean;
@@ -31,15 +39,17 @@ type Props = {
 };
 type Dialog =
     | { kind: 'student' | 'move' | 'status'; student: Student }
-    | { kind: 'addStudent' | 'addJob' | 'addAssociation' | 'archive' | 'removePhoto' }
+    | { kind: 'addStudent' | 'addJob' | 'addAssociation' | 'addGraduation' | 'profile' | 'addEngagement' | 'archive' | 'removePhoto' }
+    | { kind: 'graduation' | 'removeGraduation'; graduation: Graduation }
+    | { kind: 'removeEngagement'; id: number }
     | { kind: 'undo'; merge: number }
     | { kind: 'job'; job: Job }
     | { kind: 'association'; association: Association };
 
-const pick = (blank: Values, from: object): Values => Object.fromEntries(Object.keys(blank).map((k) => [k, text((from as Record<string, unknown>)[k])]));
-
-export default function Show({ person, students, jobs, associations, fields, options, manageable, merges }: Props) {
-    const { t, day, hijri, can, locale } = useApp();
+export default function Show({ person, students, jobs, associations, fields, options, manageable, merges, graduations, alumni, events, countries, cities }: Props) {
+    const { t, day, hijri, can, locale, moment, country } = useApp();
+    const { errors } = usePage<SharedProps>().props;
+    const list = useOptionList();
     const [dialog, setDialog] = useState<Dialog | null>(null);
     const url = `/people/${person.id}`;
     const close = () => setDialog(null);
@@ -53,7 +63,7 @@ export default function Show({ person, students, jobs, associations, fields, opt
     const both = (value: string | null) => (value ? <>{day(value)} <span className="muted">({hijri(value)})</span></> : '—');
     const period = (from: string | null, to: string | null) => (from || to) && <p className="muted">{day(from)} – {to ? day(to) : t.now}</p>;
     const status = (value: string) => <span className={`badge ${value === 'active' ? '' : 'badge-off'}`}>{t.statuses[value]}</span>;
-    const addButton = (kind: 'addStudent' | 'addJob' | 'addAssociation', label: string) => manageable && <button type="button" className="btn btn-outline mt-3" onClick={() => setDialog({ kind })}>{label}</button>;
+    const addButton = (kind: 'addStudent' | 'addJob' | 'addAssociation' | 'addGraduation' | 'addEngagement', label: string) => manageable && <button type="button" className="btn btn-outline mt-3" onClick={() => setDialog({ kind })}>{label}</button>;
 
     const details: [string, ReactNode][] = [
         [t.latinName, person.full_name_latin && <Ltr>{person.full_name_latin}</Ltr>],
@@ -84,6 +94,7 @@ export default function Show({ person, students, jobs, associations, fields, opt
                     <button type="button" className="btn" onClick={() => router.put(`${url}/restore`)}>{t.restore}</button>
                 </div>
             )}
+            {errors.graduation && <p role="alert" className="notice notice-error">{errors.graduation}</p>}
             {!person.archived && !manageable && can('people.manage') && <p className="notice">{t.readOnly}</p>}
 
             <Card title={t.personal}>
@@ -160,6 +171,62 @@ export default function Show({ person, students, jobs, associations, fields, opt
                 </div>
                 {addButton('addStudent', t.addStudent)}
             </Card>
+
+            <Card title={t.graduations}>
+                {graduations.length === 0 && <p className="muted">{t.noRecords}</p>}
+                <ul className="divide-y divide-[var(--color-border)]">
+                    {graduations.map((g) => (
+                        <li key={g.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
+                            <span className="badge"><GraduationYear graduation={g} /></span>
+                            <span>{place(g)}{g.course_id && <> · {unit(options.courses, g.course_id)}</>}</span>
+                            {g.certificate_no && <span><span className="muted">{t.certificateNo}:</span> <bdi>{g.certificate_no}</bdi></span>}
+                            {g.student_record_id && <span className="muted">{t.fromStudentRecord}</span>}
+                            {manageable && <button type="button" className="link" aria-label={`${t.editRecord}: ${g.graduation_year ?? g.hijri_year}`} onClick={() => setDialog({ kind: 'graduation', graduation: g })}>{t.editRecord}</button>}
+                            {manageable && !g.student_record_id && <button type="button" className="link" onClick={() => setDialog({ kind: 'removeGraduation', graduation: g })}>{t.remove}</button>}
+                        </li>
+                    ))}
+                </ul>
+                {addButton('addGraduation', t.addGraduation)}
+            </Card>
+
+            {alumni && (
+                <div className="grid items-start gap-5 md:grid-cols-2">
+                    <Card title={t.alumniProfile}>
+                        <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[max-content_1fr]">
+                            {([[t.occupation, alumni.profile.occupation], [t.organisationName, alumni.profile.organisation], [t.city, person.city && <UnitName unit={person.city} />], [t.country, alumni.profile.country && country(alumni.profile.country)]] as [string, ReactNode][])
+                                .map(([label, value]) => <div key={label} className="sm:contents"><dt className="muted">{label}</dt><dd><bdi>{value || '—'}</bdi></dd></div>)}
+                        </dl>
+                        {manageable && <button type="button" className="btn btn-outline mt-3" onClick={() => setDialog({ kind: 'profile' })}>{t.editProfile}</button>}
+                    </Card>
+                    <Card title={t.engagement}>
+                        {alumni.engagements.length === 0 && <p className="muted">{t.noEngagement}</p>}
+                        <ul className="divide-y divide-[var(--color-border)]">
+                            {alumni.engagements.map((e) => (
+                                <li key={e.id} className="py-2">
+                                    <span className="muted">{day(e.occurred_on)} · {t.engagementTypes[e.type]}{e.by && <> · <bdi>{e.by}</bdi></>}</span>
+                                    <p className="break-words whitespace-pre-wrap"><bdi>{e.note}</bdi></p>
+                                    {manageable && <button type="button" className="link" aria-label={`${t.removeEntry}: ${day(e.occurred_on)}`} onClick={() => setDialog({ kind: 'removeEngagement', id: e.id })}>{t.remove}</button>}
+                                </li>
+                            ))}
+                        </ul>
+                        {addButton('addEngagement', t.addEngagement)}
+                    </Card>
+                </div>
+            )}
+
+            {events.length > 0 && (
+                <Card title={t.events_}>
+                    <ul className="divide-y divide-[var(--color-border)]">
+                        {events.map((e) => (
+                            <li key={e.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
+                                <Link className="link" href={`/events/${e.id}`}><bdi>{e.title}</bdi></Link>
+                                <span className="muted">{moment(e.starts_at)}</span>
+                                <span className={`badge ${e.attendance === 'present' ? '' : 'badge-off'}`}>{e.status === 'cancelled' ? t.eventStatuses.cancelled : `${t.attendance}: ${t.attendances[e.attendance]}`}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </Card>
+            )}
 
             <Card title={t.employment}>
                 {jobs.length === 0 && <p className="muted">{t.noRecords}</p>}
@@ -256,29 +323,41 @@ export default function Show({ person, students, jobs, associations, fields, opt
                     {(p) => <AssociationFields {...p} options={options} />}
                 </RecordDialog>
             )}
+            {(dialog?.kind === 'addGraduation' || dialog?.kind === 'graduation') && (
+                <RecordDialog title={dialog.kind === 'graduation' ? t.editRecord : t.addGraduation} url={`${url}/graduations${dialog.kind === 'graduation' ? `/${dialog.graduation.id}` : ''}`} method={dialog.kind === 'graduation' ? 'put' : 'post'} onClose={close}
+                    initial={pick(emptyGraduation, dialog.kind === 'graduation' ? dialog.graduation : {})}>
+                    {(p) => <GraduationFields {...p} options={options} linked={dialog.kind === 'graduation' && !!dialog.graduation.student_record_id} />}
+                </RecordDialog>
+            )}
+            {dialog?.kind === 'profile' && alumni && (
+                <RecordDialog title={t.alumniProfile} url={`${url}/alumni`} method="put" initial={{ ...pick({ occupation: '', organisation: '', country: '' }, alumni.profile), city_id: text(person.city?.id) }} onClose={close}>
+                    {(p) => (
+                        <>
+                            <Field label={t.occupation} dir="auto" maxLength={255} value={p.data.occupation} error={p.errors.occupation} onChange={(e) => p.set({ occupation: e.target.value })} />
+                            <Field label={t.organisationName} dir="auto" maxLength={255} value={p.data.organisation} error={p.errors.organisation} onChange={(e) => p.set({ organisation: e.target.value })} />
+                            <Select label={t.city} value={p.data.city_id} error={p.errors.city_id} onChange={(e) => p.set({ city_id: e.target.value })}><option value="">{t.notSet}</option>{list(cities, p.data.city_id)}</Select>
+                            <Select label={t.country} value={p.data.country} error={p.errors.country} onChange={(e) => p.set({ country: e.target.value })}><option value="">{t.notSet}</option><CountryOptions codes={countries} /></Select>
+                        </>
+                    )}
+                </RecordDialog>
+            )}
+            {dialog?.kind === 'addEngagement' && (
+                <RecordDialog title={t.addEngagement} url={`${url}/engagements`} initial={{ type: 'call', occurred_on: today(), note: '' }} onClose={close}>
+                    {(p) => (
+                        <>
+                            <Select label={t.contactType} value={p.data.type} error={p.errors.type} onChange={(e) => p.set({ type: e.target.value })}>{Object.entries(t.engagementTypes).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>
+                            <Field label={t.date} type="date" required value={p.data.occurred_on} error={p.errors.occurred_on} onChange={(e) => p.set({ occurred_on: e.target.value })} />
+                            <div className="md:col-span-2"><TextArea label={t.note} required dir="auto" maxLength={1000} help={t.engagementHelp} value={p.data.note} error={p.errors.note} onChange={(e) => p.set({ note: e.target.value })} /></div>
+                        </>
+                    )}
+                </RecordDialog>
+            )}
+            <ConfirmDialog open={dialog?.kind === 'removeGraduation'} danger title={t.removeGraduation} text={t.removeGraduationText} onClose={close} onConfirm={() => dialog?.kind === 'removeGraduation' && router.delete(`${url}/graduations/${dialog.graduation.id}`, { preserveScroll: true, onFinish: close })} />
+            <ConfirmDialog open={dialog?.kind === 'removeEngagement'} danger title={t.removeEntry} text={t.removeEntryText} onClose={close} onConfirm={() => dialog?.kind === 'removeEngagement' && router.delete(`${url}/engagements/${dialog.id}`, { preserveScroll: true, onFinish: close })} />
             <ConfirmDialog open={dialog?.kind === 'undo'} title={t.undoMerge} text={t.undoMergeText} onClose={close} onConfirm={() => dialog?.kind === 'undo' && router.post(`/merges/${dialog.merge}/undo`, {}, { preserveScroll: true, onFinish: close })} />
             <ConfirmDialog open={dialog?.kind === 'archive'} danger title={t.archive} text={t.archiveText} onClose={close} onConfirm={() => router.delete(url)} />
             <ConfirmDialog open={dialog?.kind === 'removePhoto'} danger title={t.removePhoto} text={t.photoText} onClose={close} onConfirm={() => router.delete(`${url}/photo`, { preserveScroll: true, onFinish: close })} />
         </AppLayout>
-    );
-}
-
-type FieldsProps = { data: Values; set: (change: Values) => void; errors: Record<string, string> };
-
-function RecordDialog({ title, url, method = 'post', initial, onClose, children }: { title: string; url: string; method?: 'post' | 'put'; initial: Values; onClose: () => void; children: (props: FieldsProps) => ReactNode }) {
-    const { t } = useApp();
-    const form = useForm<Values>(initial);
-
-    return (
-        <Modal title={title} onClose={onClose}>
-            <form onSubmit={(e) => { e.preventDefault(); form.submit(method, url, { preserveScroll: true, onSuccess: onClose }); }}>
-                <div className="grid gap-4 md:grid-cols-2">{children({ data: form.data, set: (change) => form.setData({ ...form.data, ...change }), errors: form.errors as Record<string, string> })}</div>
-                <div className="mt-5 flex flex-wrap justify-end gap-3">
-                    <button type="button" className="btn btn-outline" onClick={onClose}>{t.cancel}</button>
-                    <Submit busy={form.processing}>{t.save}</Submit>
-                </div>
-            </form>
-        </Modal>
     );
 }
 

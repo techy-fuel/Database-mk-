@@ -11,6 +11,7 @@ use App\Models\ExportLog;
 use App\Models\Person;
 use App\Models\SchoolClass;
 use App\Support\AccessScope;
+use App\Support\Alumni;
 use App\Support\Import\Spreadsheet;
 use App\Support\Permissions;
 use App\Support\PersonSearch;
@@ -23,7 +24,8 @@ class PeopleExportController extends Controller
 {
     /** Confidential staff notes are deliberately not available here. */
     public const COLUMNS = ['id', 'full_name', 'full_name_latin', 'father_name', 'gender', 'date_of_birth', 'mobile', 'whatsapp', 'landline', 'email',
-        'city', 'area', 'address', 'category', 'status', 'registration_no', 'admission_year', 'department', 'branch', 'course', 'class', 'session', 'designation'];
+        'city', 'area', 'address', 'category', 'status', 'registration_no', 'admission_year', 'department', 'branch', 'course', 'class', 'session', 'designation',
+        'graduation_year', 'certificate_no', 'occupation', 'organisation', 'country'];
 
     public function __invoke(Request $request): BinaryFileResponse
     {
@@ -33,7 +35,7 @@ class PeopleExportController extends Controller
         $scope = AccessScope::for($request->user());
         $archived = ($filters['archived'] ?? false) && $request->user()->can(Permissions::PEOPLE_ARCHIVE);
         $query = PersonSearch::query($scope, $filters)->when($archived, fn ($q) => $q->onlyTrashed()->whereNull('merged_into_id'))
-            ->with(['contacts', 'city', 'studentRecords.enrollments', 'employmentRecords', 'associations']);
+            ->with(['contacts', 'city', 'studentRecords.enrollments', 'employmentRecords', 'associations', 'graduations', 'alumniRecord']);
 
         $rows = function () use ($query, $columns, $scope) {
             yield array_map(fn ($c) => __("messages.export_$c"), $columns);
@@ -74,6 +76,10 @@ class PeopleExportController extends Controller
         foreach ($p->associations->filter($inScope) as $r) {
             $lines->push($line('associated', $r->ended_on ? 'left' : 'active', $r, ['designation' => $r->association_type]));
         }
+        $graduations = $p->graduations->filter($inScope);
+        foreach ($graduations->whereNull('student_record_id') as $r) {
+            $lines->push($line('graduate', 'graduated', $r, ['course' => $names['course'][$r->course_id] ?? '']));
+        }
         $joined = [];
         foreach (['category', 'status', 'registration_no', 'admission_year', 'department', 'branch', 'course', 'class', 'session', 'designation'] as $column) {
             $joined[$column] = $lines->pluck($column)->filter(filled(...))->join('; ');
@@ -82,6 +88,9 @@ class PeopleExportController extends Controller
 
         return [
             ...$p->only('id', 'full_name', 'full_name_latin', 'father_name', 'area', 'address'), ...$joined,
+            'graduation_year' => $graduations->map->yearLabel()->join('; '), 'certificate_no' => $graduations->pluck('certificate_no')->filter()->join('; '),
+            'occupation' => $p->alumniRecord?->occupation, 'organisation' => $p->alumniRecord?->organisation,
+            'country' => $p->alumniRecord?->country ? Alumni::countryName($p->alumniRecord->country, app()->getLocale()) : '',
             'gender' => $p->gender ? __("messages.export_gender_$p->gender") : '', 'date_of_birth' => $p->date_of_birth?->toDateString(),
             'city' => $p->city ? $this->name($p->city) : '',
             'mobile' => $contacts('mobile'), 'whatsapp' => $contacts('whatsapp'), 'landline' => $contacts('landline'), 'email' => $contacts('email'),

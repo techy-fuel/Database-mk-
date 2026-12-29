@@ -58,7 +58,7 @@ final class AccessScope
     /**
      * People with at least one record in scope. With $current, only their latest enrolment and
      * open appointments count: a department keeps sight of students who moved on, but
-     * may no longer change them.
+     * may no longer change them. A department keeps its graduates, who have nowhere else to move to.
      */
     public function people(Builder $query, bool $current = false): Builder
     {
@@ -69,7 +69,8 @@ final class AccessScope
         return $this->restrict($query, fn (Builder $q) => $q
             ->whereIn('people.id', $this->limit(PersonSearch::enrollments($current), 'e.department_id', 'e.branch_id')->select('s.person_id'))
             ->orWhereIn('people.id', $this->limit(PersonSearch::appointments('employment_records', $current), 'department_id', 'branch_id')->select('person_id'))
-            ->orWhereIn('people.id', $this->limit(PersonSearch::appointments('person_associations', $current), 'department_id', 'branch_id')->select('person_id')));
+            ->orWhereIn('people.id', $this->limit(PersonSearch::appointments('person_associations', $current), 'department_id', 'branch_id')->select('person_id'))
+            ->orWhereIn('people.id', $this->limit(DB::table('graduations'), 'department_id', 'branch_id')->select('person_id')));
     }
 
     private function matchRows(Builder|QueryBuilder $outer, string $departmentColumn, string $branchColumn): void

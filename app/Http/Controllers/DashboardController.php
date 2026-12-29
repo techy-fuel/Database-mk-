@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Branch;
 use App\Models\Department;
+use App\Models\Event;
 use App\Models\LoginHistory;
 use App\Models\User;
 use App\Support\AccessScope;
@@ -28,10 +29,13 @@ class DashboardController extends Controller
                 'students' => $people('student'),
                 'teachers' => $people('teacher'),
                 'staff' => $people('staff'),
+                'alumni' => $user->can(Permissions::PEOPLE_VIEW) ? PersonSearch::query($scope, ['category' => 'graduate'])->count() : null,
                 'departments' => $organisation ? $scope->departments(Department::query())->where('is_active', true)->count() : null,
                 'branches' => $organisation ? $scope->branches(Branch::query())->where(['is_active' => true, 'is_main' => false])->count() : null,
                 'users' => $user->can(Permissions::USERS_VIEW) ? User::where('is_active', true)->count() : null,
             ], fn ($value) => $value !== null),
+            'events' => $user->can(Permissions::EVENTS_VIEW) ? Event::where('status', 'planned')->where('starts_at', '>=', now()->startOfDay())
+                ->orderBy('starts_at')->limit(5)->get()->map(fn (Event $e) => [...$e->only('id', 'title', 'location'), 'starts_at' => $e->starts_at->format('Y-m-d\TH:i')]) : null,
             'signIns' => LoginHistory::where('user_id', $user->id)->latest('id')->limit(5)
                 ->get(['id', 'event', 'ip', 'occurred_at']),
         ]);

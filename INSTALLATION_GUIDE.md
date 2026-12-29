@@ -44,7 +44,7 @@ PHP 8.4 (8.3 also works) with `pdo_mysql`, `mbstring`, `xml`, `curl`, `intl`, `g
 
 Open **Institution setup** and add academic sessions, courses, classes and cities, then link departments to the branches where they run. A student can only be placed in a department at a branch where it runs.
 
-Phone numbers without a country code are read as Pakistani. Change `PHONE_REGION` in `.env` for another country.
+Phone numbers without a country code are read as Pakistani. Change `PHONE_REGION` in `.env` for another country. Dates and event times use Karachi time; `APP_TIMEZONE` changes it, but only before any data is entered.
 
 ## Tests
 

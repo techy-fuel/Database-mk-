@@ -41,6 +41,11 @@ final class Permissions
 
     public const PEOPLE_EXPORT = 'people.export';
 
+    public const EVENTS_VIEW = 'events.view';
+
+    /** Create events and record participants and attendance, within the user's scope. */
+    public const EVENTS_MANAGE = 'events.manage';
+
     public const ADMINISTRATION = 'administration';
 
     /** @return list<string> */
@@ -62,6 +67,8 @@ final class Permissions
             self::IMPORTS_APPROVE,
             self::PEOPLE_MERGE,
             self::PEOPLE_EXPORT,
+            self::EVENTS_VIEW,
+            self::EVENTS_MANAGE,
         ];
     }
 
@@ -69,7 +76,7 @@ final class Permissions
     public static function presets(): array
     {
         return [
-            'department_user' => [self::ORGANISATION_VIEW, self::PEOPLE_VIEW, self::PEOPLE_MANAGE],
+            'department_user' => [self::ORGANISATION_VIEW, self::PEOPLE_VIEW, self::PEOPLE_MANAGE, self::EVENTS_VIEW],
             'media_team' => [],
         ];
     }

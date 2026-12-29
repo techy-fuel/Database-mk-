@@ -1,4 +1,6 @@
-import { Field, Select, TextArea } from '@/components/ui';
+import { useForm } from '@inertiajs/react';
+import type { ReactNode } from 'react';
+import { Field, Modal, Select, Submit, TextArea } from '@/components/ui';
 import { useApp, type Unit } from '@/lib/app';
 
 export type Session = { id: number; name: string; hijri_label: string | null; is_current: boolean };
@@ -65,6 +67,7 @@ export const emptyPlacement = (options: Options): Values => ({
 });
 export const emptyStudent: Values = { registration_no: '', admitted_on: '', admission_year: '' };
 export const emptyEmployment: Values = { kind: 'teacher', designation: '', joined_on: '', ended_on: '', previous_service: '', confidential_notes: '' };
+export const emptyGraduation: Values = { department_id: '', branch_id: '', course_id: '', graduation_year: '', hijri_year: '', certificate_no: '' };
 export const emptyAssociation: Values = { association_type: '', starts_on: '', ended_on: '' };
 
 export function StudentFields({ data, set, errors }: Omit<Props, 'options'>) {
@@ -130,5 +133,66 @@ export function AssociationFields(props: Props) {
             <Field label={t.startsOn} type="date" value={data.starts_on} error={errors.starts_on} onChange={(e) => set({ starts_on: e.target.value })} />
             <Field label={t.endedOn} type="date" value={data.ended_on} error={errors.ended_on} onChange={(e) => set({ ended_on: e.target.value })} />
         </>
+    );
+}
+
+export function GraduationFields(props: Props & { linked?: boolean }) {
+    const { data, set, errors, options, linked } = props;
+    const { t } = useApp();
+    const list = useOptionList();
+
+    return (
+        <>
+            <p className="notice md:col-span-2">{linked ? t.linkedHelp : t.graduationHelp}</p>
+            {!linked && (
+                <>
+                    <Select label={t.department} required value={data.department_id} error={errors.department_id} onChange={(e) => set({ department_id: e.target.value, course_id: '' })}>
+                        <option value="">{t.choose}</option>{list(options.departments, data.department_id)}
+                    </Select>
+                    <Select label={t.branch} value={data.branch_id} error={errors.branch_id} onChange={(e) => set({ branch_id: e.target.value })}>
+                        <option value="">{t.notSet}</option>{list(options.branches, data.branch_id)}
+                    </Select>
+                    <Select label={t.course} value={data.course_id} error={errors.course_id} onChange={(e) => set({ course_id: e.target.value })}>
+                        <option value="">{t.none}</option>{list(options.courses.filter((c) => String(c.department_id) === data.department_id), data.course_id)}
+                    </Select>
+                    <Field label={t.graduationYear} type="number" min={1900} max={2200} value={data.graduation_year} error={errors.graduation_year} help={t.yearHelp} onChange={(e) => set({ graduation_year: e.target.value })} />
+                </>
+            )}
+            <Field label={t.hijriYear} type="number" min={1300} max={1699} value={data.hijri_year} error={errors.hijri_year} onChange={(e) => set({ hijri_year: e.target.value })} />
+            <Field label={t.certificateNo} dir="auto" maxLength={60} value={data.certificate_no} error={errors.certificate_no} onChange={(e) => set({ certificate_no: e.target.value })} />
+        </>
+    );
+}
+
+export function GraduationYear({ graduation }: { graduation: { graduation_year: number | null; hijri_year: number | null } }) {
+    const { t } = useApp();
+
+    return <>{[graduation.graduation_year, graduation.hijri_year && `${graduation.hijri_year} ${t.hijriShort}`].filter(Boolean).join(' · ')}</>;
+}
+
+export function CountryOptions({ codes }: { codes: string[] }) {
+    const { country, locale } = useApp();
+
+    return codes.map((c) => [c, country(c)]).sort((a, b) => a[1].localeCompare(b[1], locale)).map(([code, name]) => <option key={code} value={code}>{name}</option>);
+}
+
+export const pick = (blank: Values, from: object): Values => Object.fromEntries(Object.keys(blank).map((k) => [k, text((from as Record<string, unknown>)[k])]));
+
+export type FieldsProps = { data: Values; set: (change: Values) => void; errors: Record<string, string> };
+
+export function RecordDialog({ title, url, method = 'post', initial, onClose, children }: { title: string; url: string; method?: 'post' | 'put'; initial: Values; onClose: () => void; children: (props: FieldsProps) => ReactNode }) {
+    const { t } = useApp();
+    const form = useForm<Values>(initial);
+
+    return (
+        <Modal title={title} onClose={onClose}>
+            <form onSubmit={(e) => { e.preventDefault(); form.submit(method, url, { preserveScroll: true, onSuccess: onClose }); }}>
+                <div className="grid gap-4 md:grid-cols-2">{children({ data: form.data, set: (change) => form.setData({ ...form.data, ...change }), errors: form.errors as Record<string, string> })}</div>
+                <div className="mt-5 flex flex-wrap justify-end gap-3">
+                    <button type="button" className="btn btn-outline" onClick={onClose}>{t.cancel}</button>
+                    <Submit busy={form.processing}>{t.save}</Submit>
+                </div>
+            </form>
+        </Modal>
     );
 }

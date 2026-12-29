@@ -2,7 +2,7 @@
 
 Centralised people, alumni, import and communication management for Maahad ul Khalil Al Islami.
 
-**Status: Phase 3 (data migration) complete.** Working now: Excel and CSV import with checking and approval, duplicate review and merging, Excel export, people, students with transfer and promotion history, teachers and staff, other connections, photos, search and saved filters, institution setup, and the Phase 1 foundation (sign-in with two-step verification, users, roles, department/branch limits, audit log, English and Urdu). Alumni and messaging follow in later phases.
+**Status: Phase 4 (alumni network) complete.** Working now: graduations, alumni directory, events and attendance, Excel and CSV import with checking and approval, duplicate review and merging, Excel export, people, students with transfer and promotion history, teachers and staff, other connections, photos, search and saved filters, institution setup, and the Phase 1 foundation (sign-in with two-step verification, users, roles, department/branch limits, audit log, English and Urdu). Messaging and reports follow in later phases.
 
 Built with Laravel 13, Inertia, React 19, TypeScript, Tailwind 4 and MySQL 8.
 

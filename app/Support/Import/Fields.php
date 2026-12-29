@@ -8,7 +8,7 @@ use App\Support\Normalize;
 /** The fields a spreadsheet column can go to, and the headings that are recognised without help. */
 final class Fields
 {
-    public const KINDS = ['student', 'teacher', 'staff', 'associated'];
+    public const KINDS = ['student', 'teacher', 'staff', 'associated', 'graduate'];
 
     /** Several columns may go to these, for example "Mobile 1" and "Mobile 2". */
     public const REPEATABLE = ['mobile', 'whatsapp', 'landline', 'email', 'guardian_mobile', 'address', 'notes'];
@@ -21,6 +21,7 @@ final class Fields
         'teacher' => ['designation', 'joined_on', 'ended_on'],
         'staff' => ['designation', 'joined_on', 'ended_on'],
         'associated' => ['association_type', 'starts_on', 'ended_on'],
+        'graduate' => ['graduation_year', 'course', 'certificate_no', 'occupation', 'organisation', 'country'],
     ];
 
     private const HEADINGS = [
@@ -51,6 +52,11 @@ final class Fields
         'ended_on' => ['end date', 'leaving date', 'date of leaving', 'تاریخ اختتام'],
         'designation' => ['designation', 'post', 'position', 'title', 'عہدہ', 'منصب'],
         'joined_on' => ['joining date', 'date of joining', 'joined', 'تاریخ تقرری', 'تاریخ تقرر'],
+        'graduation_year' => ['graduation year', 'year of graduation', 'passing year', 'year of passing', 'سال فراغت', 'سن فراغت', 'فراغت'],
+        'certificate_no' => ['certificate no', 'certificate number', 'sanad no', 'سند نمبر', 'سند'],
+        'occupation' => ['occupation', 'profession', 'job', 'پیشہ', 'مصروفیت', 'موجودہ مصروفیت'],
+        'organisation' => ['organisation', 'organization', 'company', 'workplace', 'ادارہ'],
+        'country' => ['country', 'ملک'],
         'association_type' => ['type', 'connection', 'تعلق'],
     ];
 

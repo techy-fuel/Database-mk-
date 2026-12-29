@@ -23,6 +23,8 @@ Two things decide access:
 | `imports.approve` | Approve an import, which saves people | Yes | | |
 | `people.merge` | Find, compare and merge duplicates, undo a merge | Yes | | |
 | `people.export` | Export the people list to Excel | Yes | | |
+| `events.view` | See events and, with `people.view`, participants in scope | Yes | Yes | |
+| `events.manage` | Create events in scope, register people, mark attendance | Yes | | |
 | `people.view-all` | Lift the scope limit | Yes | | |
 
 These are starting values. Administrators can change the last two roles and add new ones. The media team has only the dashboard and their own account until the communication module exists. Each later phase adds its own permissions.
@@ -53,6 +55,13 @@ These are starting values. Administrators can change the last two roles and add 
 - When a department adds someone by hand who resembles a person elsewhere, nothing is shown to the department. The pair appears under Possible duplicates for the administrator.
 - Merging needs permission to change both people.
 - An export contains exactly what the user's list shows, never confidential staff notes. Every export and downloaded report is recorded in the audit log.
+
+## Alumni and events
+
+- The alumni directory needs `people.view` and follows the same scope. Each department sees only its own graduations of a person.
+- A department keeps the right to update its own graduates.
+- Everyone with `events.view` sees every event and how many people are registered. Names are shown only for people in the user's scope.
+- Only someone who sees every department can create an event for the whole institution. Others choose their own department or branch.
 
 ## Safeguards
 

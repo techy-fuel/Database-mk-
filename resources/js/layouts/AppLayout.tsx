@@ -13,6 +13,8 @@ export default function AppLayout({ title, actions, children }: { title: string;
     const links: [string, string, boolean][] = [
         ['/dashboard', t.dashboard, true],
         ['/people', t.people, can('people.view')],
+        ['/alumni', t.alumni, can('people.view')],
+        ['/events', t.events_, can('events.view')],
         ['/imports', t.imports, can('people.view') && can('imports.create')],
         ['/duplicates', t.duplicates, can('people.view') && can('people.merge')],
         ['/organisation', t.organisation, can('organisation.view')],

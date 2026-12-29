@@ -114,7 +114,7 @@ class ImportController extends Controller
             }],
             'columns.*' => ['nullable', Rule::in(Fields::for($kind))],
             'defaults' => ['required', 'array'],
-            'defaults.department_id' => [$student ? $unless('department') : 'nullable', 'integer', 'exists:departments,id'],
+            'defaults.department_id' => [$student || $kind === 'graduate' ? $unless('department') : 'nullable', 'integer', 'exists:departments,id'],
             'defaults.branch_id' => [$student ? $unless('branch') : 'nullable', 'integer', 'exists:branches,id'],
             'defaults.course_id' => Placement::RULES['course_id'],
             'defaults.class_id' => Placement::RULES['class_id'],
@@ -123,6 +123,7 @@ class ImportController extends Controller
             'defaults.starts_on' => $date($student ? $unless('starts_on') : 'nullable'),
             'defaults.ended_on' => $date('nullable'),
             'defaults.status' => [$student ? 'required' : 'nullable', Rule::in(['active', 'suspended', 'graduated', 'left'])],
+            'defaults.graduation_year' => [$kind === 'graduate' ? $unless('graduation_year') : 'nullable', 'integer', 'between:1300,'.now()->year],
             'defaults.designation' => [in_array($kind, ['teacher', 'staff']) ? $unless('designation') : 'nullable', 'string', 'max:255'],
             'defaults.association_type' => [$kind === 'associated' ? $unless('association_type') : 'nullable', 'string', 'max:100'],
         ]);

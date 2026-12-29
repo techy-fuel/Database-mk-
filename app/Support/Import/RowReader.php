@@ -4,6 +4,7 @@ namespace App\Support\Import;
 
 use App\Http\Controllers\AssociationController;
 use App\Http\Controllers\EmploymentController;
+use App\Http\Controllers\GraduationController;
 use App\Http\Controllers\StudentController;
 use App\Models\Branch;
 use App\Models\City;
@@ -13,6 +14,7 @@ use App\Models\Department;
 use App\Models\ImportBatch;
 use App\Models\SchoolClass;
 use App\Support\AccessScope;
+use App\Support\Alumni;
 use App\Support\Normalize;
 use App\Support\PersonWriter;
 use Closure;
@@ -44,6 +46,9 @@ final class RowReader
             foreach ($model::where('is_active', true)->get() as $row) {
                 $this->remember($key, $row->id, [$row->name_ur, $row->name_en, $row->code ?? null]);
             }
+        }
+        foreach (Alumni::countries() as $i => $code) {
+            $this->remember('country', $i, [$code, Alumni::countryName($code, 'en'), Alumni::countryName($code, 'ur')]);
         }
         foreach (Course::where('is_active', true)->get() as $row) {
             $this->remember("course-$row->department_id", $row->id, [$row->name_ur, $row->name_en]);
@@ -125,6 +130,11 @@ final class RowReader
                 'starts_on' => $date('starts_on') ?? $this->defaults['starts_on'] ?? null,
                 'status' => $this->defaults['status'] ?? 'active', 'ended_on' => $date('ended_on') ?? $this->defaults['ended_on'] ?? null,
             ],
+            'graduate' => [
+                'record' => 'graduation', ...$this->years($try('graduation_year', $this->year(...)) ?? $this->defaults['graduation_year'] ?? null),
+                'certificate_no' => $text('certificate_no') ?: null, 'occupation' => $text('occupation') ?: null, 'organisation' => $text('organisation') ?: null,
+                'country' => $try('country', fn ($v) => Alumni::countries()[$this->find('country', $v) ?? -1] ?? null),
+            ],
             'associated' => [
                 'record' => 'association', 'association_type' => $text('association_type') ?: $this->defaults['association_type'] ?? null,
                 'starts_on' => $date('starts_on') ?? $this->defaults['starts_on'] ?? null, 'ended_on' => $date('ended_on') ?? $this->defaults['ended_on'] ?? null,
@@ -156,6 +166,7 @@ final class RowReader
     {
         return app(match ($input['record']) {
             'student' => StudentController::class, 'employment' => EmploymentController::class, 'association' => AssociationController::class,
+            'graduation' => GraduationController::class,
         })->prepare($input, $this->scope);
     }
 
@@ -240,10 +251,26 @@ final class RowReader
         };
     }
 
+    /** "1445", "۱۴۴۵ھ" and "2019" are all understood. */
+    private function year(string $text): ?int
+    {
+        return preg_match('/^(\d{4})\D{0,4}$/u', $this->digits($text), $m) ? (int) $m[1] : null;
+    }
+
+    private function years(int|string|null $year): array
+    {
+        return ['graduation_year' => $year >= 1700 ? (int) $year : null, 'hijri_year' => $year && $year < 1700 ? (int) $year : null];
+    }
+
+    private function digits(string $text): string
+    {
+        return strtr($text, array_combine(preg_split('//u', '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', -1, PREG_SPLIT_NO_EMPTY), [...range(0, 9), ...range(0, 9)]));
+    }
+
     /** Four-digit years only. The order of day and month is chosen for the whole file. */
     private function date(string $text): ?string
     {
-        $text = strtr($text, array_combine(preg_split('//u', '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', -1, PREG_SPLIT_NO_EMPTY), [...range(0, 9), ...range(0, 9)]));
+        $text = $this->digits($text);
         if (preg_match('/^\d{5}$/', $text) && $text > 10000 && $text < 60000) {
             // A date whose cell lost its date format: Excel's count of days.
             return (new DateTimeImmutable('1899-12-30'))->modify("+$text days")->format('Y-m-d');

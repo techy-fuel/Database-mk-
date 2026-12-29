@@ -6,6 +6,7 @@ use App\Support\Normalize;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /** One row per human. Student, teacher and staff are records attached to it, never copies of it. */
@@ -59,6 +60,26 @@ class Person extends Model
     public function associations(): HasMany
     {
         return $this->hasMany(PersonAssociation::class)->orderByDesc('id');
+    }
+
+    public function graduations(): HasMany
+    {
+        return $this->hasMany(Graduation::class)->orderByDesc('id');
+    }
+
+    public function alumniRecord(): HasOne
+    {
+        return $this->hasOne(AlumniRecord::class);
+    }
+
+    public function engagements(): HasMany
+    {
+        return $this->hasMany(AlumniEngagement::class)->orderByDesc('occurred_on')->orderByDesc('id');
+    }
+
+    public function eventRegistrations(): HasMany
+    {
+        return $this->hasMany(EventRegistration::class);
     }
 
     public function customFieldValues(): HasMany

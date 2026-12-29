@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\AlumniRecord;
 use App\Models\AuditLog;
 use App\Models\CommunicationConsent;
 use App\Models\DuplicateCandidate;
@@ -20,7 +21,9 @@ final class PersonMerger
 {
     private const FIELDS = ['full_name_latin', 'father_name', 'gender', 'date_of_birth', 'city_id', 'area', 'address', 'notes'];
 
-    private const RECORDS = ['student_records', 'employment_records', 'person_associations'];
+    private const RECORDS = ['student_records', 'employment_records', 'person_associations', 'graduations', 'alumni_engagements'];
+
+    private const ALUMNI = ['occupation', 'organisation', 'country'];
 
     public static function merge(Person $kept, Person $other, User $actor): PersonMerge
     {
@@ -59,6 +62,25 @@ final class PersonMerger
             $moved['custom_field_values'] = self::move('custom_field_values', $other->customFieldValues()
                 ->whereNotIn('custom_field_id', $kept->customFieldValues()->pluck('custom_field_id'))->pluck('id')->all(), $kept->id);
 
+            // Someone registered twice for one event keeps the kept person's place; attendance noted on the other counts.
+            $places = DB::table('event_registrations')->where('person_id', $kept->id)->pluck('attendance', 'event_id');
+            $registrations = DB::table('event_registrations')->where('person_id', $other->id)->get(['id', 'event_id', 'attendance']);
+            $moved['event_registrations'] = self::move('event_registrations', $registrations->whereNotIn('event_id', $places->keys())->pluck('id')->all(), $kept->id);
+            $attended = $registrations->filter(fn ($r) => ($places[$r->event_id] ?? null) === 'unknown' && $r->attendance !== 'unknown')->pluck('attendance', 'event_id')->all();
+            foreach ($attended as $event => $value) {
+                DB::table('event_registrations')->where(['person_id' => $kept->id, 'event_id' => $event])->update(['attendance' => $value]);
+            }
+
+            $mine = AlumniRecord::firstWhere('person_id', $kept->id);
+            $theirs = AlumniRecord::firstWhere('person_id', $other->id);
+            $alumni = [];
+            if ($theirs && ! $mine) {
+                $moved['alumni_records'] = self::move('alumni_records', [$theirs->id], $kept->id);
+            } elseif ($theirs) {
+                $alumni = array_filter($theirs->only(self::ALUMNI), fn ($value, $field) => filled($value) && blank($mine->$field), ARRAY_FILTER_USE_BOTH);
+                $mine->update($alumni);
+            }
+
             // Consent history follows the person, and points at the kept copy of a shared number.
             $consents = CommunicationConsent::where('person_id', $other->id)->get(['id', 'contact_id']);
             foreach ($consents as $consent) {
@@ -77,7 +99,7 @@ final class PersonMerger
 
             $merge = PersonMerge::create([
                 'kept_person_id' => $kept->id, 'merged_person_id' => $other->id, 'merged_by' => $actor->id,
-                'snapshot' => ['filled' => $filled, 'moved' => $moved, 'primary' => $primary, 'consents' => $consents->pluck('contact_id', 'id')],
+                'snapshot' => ['filled' => $filled, 'moved' => $moved, 'primary' => $primary, 'attended' => $attended, 'alumni' => $alumni, 'consents' => $consents->pluck('contact_id', 'id')],
             ]);
             AuditLog::record('person.merged', $kept, null, ['merged_person_id' => $other->id, 'name' => $other->full_name, 'filled' => array_keys($filled), 'moved' => array_filter($moved)]);
 
@@ -102,6 +124,15 @@ final class PersonMerger
             foreach ($snapshot['consents'] as $id => $contactId) {
                 $exists = $contactId && DB::table('person_contacts')->where('id', $contactId)->exists();
                 DB::table('communication_consents')->where(['id' => $id, 'person_id' => $kept->id])->update(['person_id' => $other->id, 'contact_id' => $exists ? $contactId : null]);
+            }
+            foreach ($snapshot['attended'] ?? [] as $event => $value) {
+                DB::table('event_registrations')->where(['person_id' => $kept->id, 'event_id' => $event, 'attendance' => $value])->update(['attendance' => 'unknown']);
+            }
+            $profile = AlumniRecord::firstWhere('person_id', $kept->id);
+            foreach ($snapshot['alumni'] ?? [] as $field => $value) {
+                if ($value === $profile?->$field) {
+                    $profile->update([$field => null]);
+                }
             }
             $unchanged = array_filter($snapshot['filled'], fn ($value, $field) => (string) $kept->getAttributes()[$field] === (string) $value, ARRAY_FILTER_USE_BOTH);
             $kept->forceFill([...array_fill_keys(array_keys($unchanged), null), 'updated_by' => $actor->id])->save();

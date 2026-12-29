@@ -73,7 +73,7 @@ class DuplicateController extends Controller
         $people = fn () => $scope->people(Person::query(), true)->select('people.id');
 
         return DuplicateCandidate::where('status', 'open')->whereIn('person_a_id', $people())->whereIn('person_b_id', $people())
-            ->with(collect(['personA', 'personB'])->flatMap(fn ($p) => array_map(fn ($r) => "$p.$r", ['contacts', 'city', 'studentRecords.enrollments', 'employmentRecords', 'associations']))->all());
+            ->with(collect(['personA', 'personB'])->flatMap(fn ($p) => array_map(fn ($r) => "$p.$r", ['contacts', 'city', 'studentRecords.enrollments', 'employmentRecords', 'associations', 'graduations']))->all());
     }
 
     private function summary(Person $p, AccessScope $scope): array
