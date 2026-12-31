@@ -92,13 +92,14 @@ Automated feature tests for each module against MySQL (not SQLite, whose collati
 
 **Answered (2026-12-29):** the branch is مدرسہ نسیمہ نور, Naseema Noor. The website still shows نسیبہ and should be corrected there.
 
+**Answered (2026-12-31):** Markaz is separate from the six branches. It stays recorded as the main campus, and the branch total stays six.
+
 **Still open**
 
 - Q3. The original wordmark file as SVG. The current one is a picture taken from a poster.
 - Q4. Which departments run at the six other branches, the courses and classes, and English department names. All can be entered under Institution setup.
 - Q5. Student statuses: active, suspended, graduated and left are in use until others are requested.
 - Q7. Registration number format. Any text is accepted for now, and must be unique.
-- Q14. The answer said Markaz is one of the six branches, but the website's six do not include Bahadurabad. It is recorded separately as the main campus. Is that right?
 
 **Before importing real data**
 
