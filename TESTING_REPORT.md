@@ -1,5 +1,36 @@
 # Testing Report
 
+## Phase 7, 2026-12-31
+
+| Check | Result |
+|---|---|
+| Automated tests, MySQL 8.0, PHP 8.3 | 241 passed, 3,482 assertions |
+| Automated tests, MySQL 8.0, PHP 8.4 | Run on GitHub for every push; see the Actions tab |
+| Six browser journeys in Chromium | All 131 checks passed |
+| Independent security review | 10 findings, 2 medium and 8 low, all closed |
+| Permission matrix | Every protected address is tested with and without its permission. A test now fails if a new address is not listed |
+| Known vulnerabilities (`composer audit`, `npm audit`) | None |
+
+**Load**, on Nginx and PHP-FPM with 20,200 invented people:
+
+| Measured | Result |
+|---|---|
+| 25 users clicking without pause, 375 requests | 35 pages a second, half within 0.7 s, 95% within 1.0 s, no errors |
+| Slowest page alone (people report) | 0.9 s; lists, search and dashboard under 0.3 s |
+| Excel export of all 20,200 people | 7 s |
+
+**Restore drill (exit test of this phase).** A backup was restored to a separate empty database and a new application folder:
+
+- all 53 tables have the same checksum as the original, and all files are identical;
+- sign-in with the old password and two-step code works, and a photo opens;
+- nothing in the backup is readable without the key;
+- refused without changing anything: a damaged backup, the wrong key, a database that already holds data, an upload folder that already holds files;
+- a backup with a wrong database password fails visibly and removes no older backup.
+
+The first drill failed: right after restoring, the dashboard took more than 15 s, because MySQL had no statistics about the new tables. The script now creates them, and the second drill passed. "Clean" here means a new database and folder on the same test machine, not a second server.
+
+**Not tested:** the institution's own server, the systemd units, a real certificate, copying a backup to another machine, real spreadsheets, real WhatsApp and email accounts, Firefox, Safari, screen readers. No outside company has done a penetration test.
+
 ## Phase 6, 2026-12-31
 
 | Check | Result |

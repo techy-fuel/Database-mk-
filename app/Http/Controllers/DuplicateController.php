@@ -60,7 +60,7 @@ class DuplicateController extends Controller
 
     public function undo(Request $request, int $merge): RedirectResponse
     {
-        $merge = PersonMerge::findOrFail($merge);
+        $merge = PersonMerge::undoableBy($request->user())->findOrFail($merge);
         AccessScope::for($request->user())->people(Person::query(), true)->findOrFail($merge->kept_person_id);
         PersonMerger::undo($merge, $request->user());
 

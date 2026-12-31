@@ -37,6 +37,8 @@ class PeopleExportController extends Controller
         $query = PersonSearch::query($scope, $filters)->when($archived, fn ($q) => $q->onlyTrashed()->whereNull('merged_into_id'))
             ->with(['contacts', 'city', 'studentRecords.enrollments', 'employmentRecords', 'associations', 'graduations', 'alumniRecord']);
 
+        // Everybody at once takes seconds; PHP stops after 30 by default, the web server after 120.
+        set_time_limit(120);
         $rows = function () use ($query, $columns, $scope) {
             yield array_map(fn ($c) => __("messages.export_$c"), $columns);
             $names = $this->names();
@@ -64,7 +66,7 @@ class PeopleExportController extends Controller
         $lines = collect();
         foreach ($p->studentRecords as $s) {
             if ($e = $s->enrollments->first($inScope)) {
-                $lines->push($line('student', $s->status, $e, [
+                $lines->push($line('student', $s->statusFor($scope), $e, [
                     'registration_no' => $s->registration_no, 'admission_year' => $s->admission_year,
                     'course' => $names['course'][$e->course_id] ?? '', 'class' => $names['class'][$e->class_id] ?? '', 'session' => $names['session'][$e->academic_session_id] ?? '',
                 ]));
@@ -80,6 +82,7 @@ class PeopleExportController extends Controller
         foreach ($graduations->whereNull('student_record_id') as $r) {
             $lines->push($line('graduate', 'graduated', $r, ['course' => $names['course'][$r->course_id] ?? '']));
         }
+        $alumni = $graduations->isEmpty() ? null : $p->alumniRecord;
         $joined = [];
         foreach (['category', 'status', 'registration_no', 'admission_year', 'department', 'branch', 'course', 'class', 'session', 'designation'] as $column) {
             $joined[$column] = $lines->pluck($column)->filter(filled(...))->join('; ');
@@ -89,8 +92,8 @@ class PeopleExportController extends Controller
         return [
             ...$p->only('id', 'full_name', 'full_name_latin', 'father_name', 'area', 'address'), ...$joined,
             'graduation_year' => $graduations->map->yearLabel()->join('; '), 'certificate_no' => $graduations->pluck('certificate_no')->filter()->join('; '),
-            'occupation' => $p->alumniRecord?->occupation, 'organisation' => $p->alumniRecord?->organisation,
-            'country' => $p->alumniRecord?->country ? Alumni::countryName($p->alumniRecord->country, app()->getLocale()) : '',
+            'occupation' => $alumni?->occupation, 'organisation' => $alumni?->organisation,
+            'country' => $alumni?->country ? Alumni::countryName($alumni->country, app()->getLocale()) : '',
             'gender' => $p->gender ? __("messages.export_gender_$p->gender") : '', 'date_of_birth' => $p->date_of_birth?->toDateString(),
             'city' => $p->city ? $this->name($p->city) : '',
             'mobile' => $contacts('mobile'), 'whatsapp' => $contacts('whatsapp'), 'landline' => $contacts('landline'), 'email' => $contacts('email'),

@@ -7,6 +7,7 @@ use App\Models\Branch;
 use App\Models\Department;
 use App\Models\User;
 use App\Policies\UserPolicy;
+use App\Support\AccessScope;
 use App\Support\Permissions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,7 +32,7 @@ class UserController extends Controller
             'direction' => ['nullable', Rule::in(['asc', 'desc'])],
         ]);
 
-        $users = User::query()->with('roles.permissions')
+        $users = User::query()->with(['roles.permissions', 'permissions', 'scopes'])
             ->when($filters['search'] ?? null, function ($q, $term) {
                 $like = '%'.addcslashes($term, '%_\\').'%';
                 $q->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('email', 'like', $like));
@@ -44,7 +45,7 @@ class UserController extends Controller
                 ...$u->only('id', 'name', 'email', 'is_active', 'last_login_at'),
                 'two_factor' => $u->two_factor_confirmed_at !== null,
                 'roles' => $u->roles->pluck('name'),
-                'manageable' => $request->user()->can('manage', $u->loadMissing('permissions')),
+                'manageable' => $request->user()->can('manage', $u),
             ]);
 
         return Inertia::render('Users/Index', [
@@ -85,7 +86,11 @@ class UserController extends Controller
         Gate::authorize('manage', $user);
         $data = $this->validated($request, $user);
 
-        DB::transaction(function () use ($user, $data) {
+        DB::transaction(function () use ($request, $user, $data) {
+            // Two administrators may be switching each other off at this very moment. The second one is checked again.
+            User::whereKey([$user->id, $request->user()->id])->orderBy('id')->lockForUpdate()->get();
+            $actor = $request->user()->fresh();
+            abort_unless($actor?->is_active && Gate::forUser($actor)->allows('manage', $user->refresh()), 403);
             $old = $this->snapshot($user);
             $user->fill(['name' => $data['name'], 'email' => $data['email']]);
             $user->forceFill(['is_active' => $data['is_active']]);
@@ -124,6 +129,8 @@ class UserController extends Controller
 
     private function form(Request $request, ?User $user): Response
     {
+        $scope = AccessScope::for($request->user());
+
         return Inertia::render('Users/Form', [
             'user' => $user ? [
                 ...$user->only('id', 'name', 'email', 'is_active'),
@@ -132,8 +139,8 @@ class UserController extends Controller
                 'scopes' => $user->scopes->map->only('department_id', 'branch_id'),
             ] : null,
             'roles' => $this->grantableRoles($request->user()),
-            'departments' => Department::orderBy('sort_order')->get(['id', 'name_ur', 'name_en']),
-            'branches' => Branch::orderBy('sort_order')->get(['id', 'name_ur', 'name_en']),
+            'departments' => $scope->departments(Department::query())->orderBy('sort_order')->get(['id', 'name_ur', 'name_en']),
+            'branches' => $scope->branches(Branch::query())->orderBy('sort_order')->get(['id', 'name_ur', 'name_en']),
         ]);
     }
 
@@ -168,6 +175,9 @@ class UserController extends Controller
 
         if ($data['scopes']->contains(fn ($s) => $s['department_id'] === null && $s['branch_id'] === null)) {
             throw ValidationException::withMessages(['scopes' => __('messages.empty_scope')]);
+        }
+        if (! UserPolicy::reaches($request->user(), $data['scopes'])) {
+            throw ValidationException::withMessages(['scopes' => __('messages.outside_scope')]);
         }
 
         return $data;

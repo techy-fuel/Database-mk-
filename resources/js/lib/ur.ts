@@ -592,6 +592,8 @@ export const ur: Dictionary = {
     recentImports: 'حالیہ درآمدات',
     savedOf: ':all میں سے :saved قطاریں محفوظ',
     latestCampaigns: 'تازہ ترین مہمات',
+    movedAway: 'دوسرے شعبے میں منتقل',
+    changesHidden: 'پوشیدہ: ذاتی تفصیل کے لیے تمام افراد دیکھنے کی اجازت درکار ہے',
     importFields: {
         consent: 'پیغامات کی اجازت',
         graduation_year: 'سال فراغت',

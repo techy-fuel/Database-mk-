@@ -29,6 +29,12 @@ final class Text
         return filled($person->father_name) || ! in_array('father_name', self::placeholders($template->subject.$template->body));
     }
 
+    /** What a campaign says about its event. Kept at approval and compared before sending. */
+    public static function event(MessageTemplate $template, ?Event $event): ?array
+    {
+        return $event ? ['status' => $event->status, ...array_diff_key(self::values($template, new Person(['full_name' => '', 'father_name' => '']), $event), array_flip(self::PERSON))] : null;
+    }
+
     /** @return array<string, string> only the values this template uses */
     public static function values(MessageTemplate $template, Person $person, ?Event $event): array
     {

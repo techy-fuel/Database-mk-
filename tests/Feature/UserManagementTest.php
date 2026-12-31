@@ -84,6 +84,7 @@ class UserManagementTest extends TestCase
     {
         Role::create(['name' => 'office', 'guard_name' => 'web'])->givePermissionTo(['users.view', 'users.manage', 'organisation.view', 'people.view', 'people.manage', 'events.view', 'reports.view']);
         $manager = User::factory()->withTwoFactor()->create()->assignRole('office');
+        $manager->scopes()->create(['department_id' => Department::first()->id]);
         $admin = $this->admin();
 
         $this->actingAs($manager)->put("/users/{$admin->id}", $this->payload(['password' => 'stolen-password-1']))->assertForbidden();

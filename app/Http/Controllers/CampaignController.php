@@ -142,10 +142,11 @@ class CampaignController extends Controller
         }
         $this->ensure($this->preview($campaign)['total'] > 0, 'nobody_reachable');
 
-        DB::transaction(function () use ($request, $campaign, $live) {
+        DB::transaction(function () use ($request, $campaign, $live, $template) {
             // The filters are copied, so changing the segment later does not change what was approved.
             $approved = $campaign->advance(['submitted'], 'approved', [
-                'driver' => $live ? 'live' : 'mock', 'audience' => json_encode(['filters' => $campaign->segment->filters, 'approver' => $campaign->segment->approved_by]),
+                'driver' => $live ? 'live' : 'mock', 'audience' => json_encode(['filters' => $campaign->segment->filters, 'approver' => $campaign->segment->approved_by,
+                    'event' => Text::event($template, $campaign->event)]),
                 'approved_by' => $request->user()->id, 'approved_at' => now(),
             ]);
             abort_unless($approved, 409);
@@ -182,8 +183,10 @@ class CampaignController extends Controller
 
     public function resume(int $campaign): RedirectResponse
     {
-        $campaign = Campaign::findOrFail($campaign);
-        abort_unless($campaign->advance(['paused'], $campaign->started_at ? 'sending' : 'approved', ['note' => null]), 409);
+        $campaign = Campaign::with('template', 'event')->findOrFail($campaign);
+        // Whoever resumes agrees to the event as it is now.
+        $audience = json_encode([...$campaign->audience ?? [], 'event' => Text::event($campaign->template, $campaign->event)]);
+        abort_unless($campaign->advance(['paused'], $campaign->started_at ? 'sending' : 'approved', ['note' => null, 'audience' => $audience]), 409);
         AuditLog::record('campaign.resumed', $campaign);
         SendCampaign::dispatch($campaign->id);
 

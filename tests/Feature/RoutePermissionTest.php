@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -136,6 +137,24 @@ class RoutePermissionTest extends TestCase
         foreach (Route::getRoutes() as $route) {
             $protected = collect($route->gatherMiddleware())->contains(fn ($m) => is_string($m) && str_starts_with($m, 'auth'));
             $this->assertTrue($protected || in_array($route->uri(), $public), "{$route->uri()} is unprotected");
+        }
+    }
+
+    /** Fails when somebody adds a page and forgets to list its permission above. */
+    public function test_every_protected_route_is_in_the_list_above(): void
+    {
+        // Open to every signed-in user, and showing only their own account or what their permissions allow.
+        $everyone = ['GET account', 'PUT account', 'DELETE account/sessions', 'GET dashboard',
+            // Also refuses departments outside the scope; see AccessScopeTest.
+            'GET organisation/departments/{department}'];
+        $listed = collect(self::protectedRoutes())->map(fn ($r) => strtoupper($r[0]).' '.Route::getRoutes()->match(Request::create(str_replace('{id}', '1', $r[1]), $r[0]))->uri());
+        $missing = collect(Route::getRoutes())->filter(fn ($r) => in_array('auth', $r->gatherMiddleware()) && str_starts_with($r->getActionName(), 'App\\'))
+            ->map(fn ($r) => $r->methods()[0].' '.$r->uri())->diff($listed)->diff($everyone);
+        $this->assertSame([], $missing->values()->all());
+        foreach (Route::getRoutes() as $route) {
+            if (in_array('auth', $route->gatherMiddleware()) && str_starts_with($route->getActionName(), 'App\\') && ! str_starts_with($route->uri(), 'account')) {
+                $this->assertContains('secured', $route->gatherMiddleware(), $route->uri());
+            }
         }
     }
 }

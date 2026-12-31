@@ -1,5 +1,29 @@
 # Changelog
 
+## Phase 7: Security and final checks (2026-12-31)
+
+**Closed after an independent review of the code** (only the point about sign-in attempts concerned people without an account)
+
+- Whoever manages users can hand out only departments and branches they have themselves, and cannot change accounts that reach further.
+- Alumni profile and contact notes can be changed, searched and exported only by departments the person graduated from.
+- A former department sees "Moved to another department" instead of a student's later status and reason for leaving, and cannot restore such a person.
+- A merge can be undone only by its author or someone who sees everybody.
+- A campaign pauses if its event is changed or cancelled after approval.
+- The audit log hides personal details from anyone who may not see all people.
+- Accented spellings of an email address no longer give extra sign-in attempts, and response time no longer reveals which addresses have an account.
+- Logs and the list of failed tasks no longer keep names or numbers from database errors.
+- Two administrators can no longer switch each other off at the same moment.
+
+**Fixed**
+
+- A file with a Department column but no Branch column could not be imported, because the list of branches stayed empty.
+- One far too long city name no longer blocks a whole import; that row is reported.
+
+**New**
+
+- Encrypted nightly backup, restore and update scripts, and ready server files in `deploy/`.
+- `php artisan app:check` tells whether a server is ready and healthy. Administrators see a warning on the dashboard if backups, background work or disk space need attention.
+
 ## Phase 6: Reporting (2026-12-31)
 
 - Dashboard: registered people, current and former students, alumni, teachers and staff; charts by department, branch, graduation year and city; recently added people, recent imports, latest campaigns. Each user sees only what their permissions and departments allow.

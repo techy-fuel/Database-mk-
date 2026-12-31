@@ -10,11 +10,12 @@ type Props = {
     recent: { id: number; full_name: string; created_at: string }[] | null;
     imports: { id: number; original_name: string; status: string; records_count: number; saved_count: number; created_at: string }[] | null;
     campaigns: Table[] | null;
+    health: string[];
     events: { id: number; title: string; location: string | null; starts_at: string }[] | null;
     signIns: { id: number; event: string; ip: string | null; occurred_at: string }[];
 };
 
-export default function Dashboard({ counts, charts, recent, imports, campaigns, signIns, events }: Props) {
+export default function Dashboard({ counts, charts, recent, imports, campaigns, signIns, events, health }: Props) {
     const { t, date, moment, can } = useApp();
     const tiles: [string, number | undefined, string][] = [
         [t.campaignsWaiting, counts.campaigns, '/messaging/campaigns'],
@@ -36,6 +37,7 @@ export default function Dashboard({ counts, charts, recent, imports, campaigns, 
 
     return (
         <AppLayout title={t.dashboard}>
+            {health.map((problem) => <p key={problem} className="notice notice-warning">! {problem}</p>)}
             {unassigned && <p className="notice notice-warning">! {t.noScope}</p>}
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 {tiles.map(([label, value, href]) => value !== undefined && (

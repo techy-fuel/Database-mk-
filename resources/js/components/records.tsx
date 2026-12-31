@@ -32,7 +32,8 @@ export function PlacementFields({ data, set, errors, options, optional }: Props)
     const { t } = useApp();
     const list = useOptionList();
     const offered = options.pairs.filter((p) => String(p.department_id) === data.department_id).map((p) => p.branch_id);
-    const branches = options.branches.filter((b) => offered.includes(b.id));
+    // In an import the department may come from the file, so the branch can be chosen without it.
+    const branches = optional && !data.department_id ? options.branches : options.branches.filter((b) => offered.includes(b.id));
 
     const setDepartment = (department_id: string) => {
         const places = options.pairs.filter((p) => String(p.department_id) === department_id);

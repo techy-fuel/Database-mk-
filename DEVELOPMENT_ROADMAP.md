@@ -1,6 +1,6 @@
 # Development Roadmap
 
-Status: **approved 2026-12-29**. Phases 0 to 4 are complete. Each phase ends with a summary, file list, database changes, test results, known issues, updated docs and a commit.
+Status: **approved 2026-12-29**. All phases, 0 to 7, are complete in the code. Installation on the institution's server is still to be done. Each phase ends with a summary, file list, database changes, test results, known issues, updated docs and a commit.
 
 ## 1. Proposed architecture
 
@@ -53,7 +53,7 @@ The REST API starts with what is needed: webhooks, and read endpoints when a con
 | **4 Alumni network** | Graduations, alumni profiles, directory, events, registration, attendance | A graduate links to the original student record with no second profile |
 | **5 Communication** | Consent, suppressions, segments, templates, campaigns, mock driver, email, WhatsApp driver, webhooks, retries | Tests prove no message reaches anyone without the required consent |
 | **6 Reporting** | Dashboard, charts, PDF/Excel reports | Every figure equals a query over fixture data |
-| **7 Security & QA** | Security review, permission matrix, load test, restore drill, deployment | A backup is restored to a clean server and checked |
+| **7 Security & QA** | Security review, permission matrix, load test, restore drill, deployment | A backup is restored to a clean server and checked. Done on a test machine; to be repeated on the real server |
 
 Consent and suppression tables are created in Phase 2, not 5, so the Phase 3 import can record consent source from the first file. Basic audit logging starts in Phase 1 for the same reason.
 

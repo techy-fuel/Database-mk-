@@ -4,7 +4,7 @@ import AppLayout from '@/layouts/AppLayout';
 import { useApp, type Paginated } from '@/lib/app';
 
 type Values = Record<string, unknown> | null;
-type Entry = { id: number; user: string | null; action: string; subject: string | null; old: Values; new: Values; ip: string | null; at: string };
+type Entry = { id: number; user: string | null; action: string; subject: string | null; old: Values; new: Values; hidden: boolean; ip: string | null; at: string };
 
 export default function Audit({ entries, actions, filters }: { entries: Paginated<Entry>; actions: string[]; filters: { action?: string } }) {
     const { t, date } = useApp();
@@ -44,6 +44,7 @@ function Changes({ entry }: { entry: Entry }) {
     const { t } = useApp();
     const show = (v: unknown) => (v === undefined ? '—' : typeof v === 'string' ? v : JSON.stringify(v));
     const keys = Object.keys({ ...entry.old, ...entry.new }).filter((k) => show(entry.old?.[k]) !== show(entry.new?.[k]));
+    if (entry.hidden) return <span className="muted">{t.changesHidden}</span>;
     if (keys.length === 0) return <>—</>;
 
     return (

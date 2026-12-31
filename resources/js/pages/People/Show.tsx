@@ -64,7 +64,7 @@ export default function Show({ person, students, jobs, associations, fields, opt
     const place = (r: { department_id: Id; branch_id: Id }) => <>{unit(options.departments, r.department_id)}{r.department_id && r.branch_id && ' · '}{unit(options.branches, r.branch_id)}</>;
     const both = (value: string | null) => (value ? <>{day(value)} <span className="muted">({hijri(value)})</span></> : '—');
     const period = (from: string | null, to: string | null) => (from || to) && <p className="muted">{day(from)} – {to ? day(to) : t.now}</p>;
-    const status = (value: string) => <span className={`badge ${value === 'active' ? '' : 'badge-off'}`}>{t.statuses[value]}</span>;
+    const status = (value: string) => <span className={`badge ${value === 'active' ? '' : 'badge-off'}`}>{t.statuses[value] ?? t.movedAway}</span>;
     const addButton = (kind: 'addStudent' | 'addJob' | 'addAssociation' | 'addGraduation' | 'addEngagement', label: string) => manageable && <button type="button" className="btn btn-outline mt-3" onClick={() => setDialog({ kind })}>{label}</button>;
 
     const details: [string, ReactNode][] = [

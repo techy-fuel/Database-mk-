@@ -88,9 +88,11 @@ class PersonController extends Controller
 
         // Records from departments outside the user's scope are left out, not greyed out.
         $students = $person->studentRecords->map(fn (StudentRecord $s) => [
-            ...$s->only('id', 'registration_no', 'admission_year', 'status', 'leaving_reason'),
+            ...$s->only('id', 'registration_no', 'admission_year'),
+            'status' => $status = $s->statusFor($scope),
+            'leaving_reason' => $status === 'moved' ? null : $s->leaving_reason,
             'admitted_on' => $s->admitted_on?->toDateString(),
-            'left_on' => $s->left_on?->toDateString(),
+            'left_on' => $status === 'moved' ? null : $s->left_on?->toDateString(),
             'manageable' => $manageable && $s->enrollments->first() && $inScope($s->enrollments->first()),
             'enrollments' => $s->enrollments->filter($inScope)->values(),
         ])->filter(fn ($s) => $s['enrollments']->isNotEmpty())->values();
@@ -133,7 +135,7 @@ class PersonController extends Controller
             'options' => Placement::options($scope),
             'manageable' => $manageable,
             'merges' => $manageable && $user->can(Permissions::PEOPLE_MERGE)
-                ? PersonMerge::where('kept_person_id', $person->id)->whereNull('undone_at')->with('merged')->latest('id')->get()
+                ? PersonMerge::undoableBy($user)->where('kept_person_id', $person->id)->whereNull('undone_at')->with('merged')->latest('id')->get()
                     ->map(fn (PersonMerge $m) => ['id' => $m->id, 'name' => $m->merged->full_name, 'number' => $m->merged_person_id, 'at' => $m->created_at])
                 : [],
         ]);
@@ -204,7 +206,8 @@ class PersonController extends Controller
 
     public function restore(Request $request, int $person): RedirectResponse
     {
-        $person = $this->person($request, $person);
+        // As for archiving: a department the student has left cannot bring them back.
+        $person = AccessScope::for($request->user())->people(Person::withTrashed(), true)->findOrFail($person);
         abort_if($person->merged_into_id !== null, 404);
         $person->restore();
         AuditLog::record('person.restored', $person);
@@ -261,7 +264,7 @@ class PersonController extends Controller
 
         return collect()
             ->concat($p->studentRecords->map(fn ($s) => [$s, $s->enrollments->first($inScope)])->filter(fn ($x) => $x[1])
-                ->map(fn ($x) => $place('student', $x[0]->status, $x[1], $x[0]->registration_no)))
+                ->map(fn ($x) => $place('student', $x[0]->statusFor($scope), $x[1], $x[0]->registration_no)))
             ->concat($p->employmentRecords->filter($inScope)->map(fn (EmploymentRecord $r) => $place($r->kind, $r->ended_on ? 'left' : 'active', $r, $r->designation)))
             ->concat($p->associations->filter($inScope)->map(fn (PersonAssociation $r) => $place('associated', $r->ended_on ? 'left' : 'active', $r, $r->association_type)))
             ->concat($p->graduations->whereNull('student_record_id')->filter($inScope)->map(fn (Graduation $r) => $place('graduate', 'graduated', $r, $r->yearLabel())))

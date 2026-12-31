@@ -13,6 +13,7 @@ use App\Models\Person;
 use App\Models\User;
 use App\Support\AccessScope;
 use App\Support\Permissions;
+use App\Support\ServerHealth;
 use App\Support\Statistics;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -42,6 +43,9 @@ class DashboardController extends Controller
                 'branches' => $organisation ? $scope->branches(Branch::query())->where(['is_active' => true, 'is_main' => false])->count() : null,
                 'users' => $user->can(Permissions::USERS_VIEW) ? User::where('is_active', true)->count() : null,
             ], fn ($value) => $value !== null),
+            // Only for administrators, and only on the live server: development copies have no backups.
+            'health' => app()->isProduction() && $user->can(Permissions::ROLES_MANAGE)
+                ? array_map(fn ($problem) => __("messages.health_$problem"), ServerHealth::problems()) : [],
             // The page appears first; the charts follow.
             'charts' => $people ? Inertia::defer(fn () => [
                 'department' => $statistics->byUnit('department'), 'branch' => $statistics->byUnit('branch'),

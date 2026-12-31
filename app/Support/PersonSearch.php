@@ -58,6 +58,10 @@ final class PersonSearch
             $like = '%'.addcslashes(trim($f('occupation')), '%_\\').'%';
             $query->whereHas('alumniRecord', fn ($q) => $q->where(fn ($w) => $w->where('occupation', 'like', $like)->orWhere('organisation', 'like', $like)));
         }
+        if (filled($f('occupation')) || $f('country')) {
+            // The alumni profile belongs to the departments the person graduated from.
+            $query->whereIn('people.id', self::graduates($scope, [], []));
+        }
         $query->when($f('country'), fn ($q, $v) => $q->whereHas('alumniRecord', fn ($r) => $r->where('country', $v)));
         if ($f('graduation_year') && $f('category') !== 'graduate') {
             $query->whereIn('people.id', self::graduates($scope, ['graduation_year' => $f('graduation_year')], []));

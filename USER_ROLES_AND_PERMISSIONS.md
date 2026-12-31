@@ -45,7 +45,8 @@ These are starting values. Administrators can change the last two roles and add 
 
 - A person is visible if any of their records, past or present, is in scope. Everyone else answers "not found".
 - Somebody in two departments is visible to both, but each sees only its own records. Filters follow the same rule.
-- A department may change a person only while a current record is in its scope. After a transfer it can still look, not edit.
+- A department may change a person only while a current record is in its scope. After a transfer it can still look, not edit, and sees "Moved to another department" instead of the later status.
+- The alumni profile and contact notes belong to the departments the person graduated from.
 - Users can place people only within their own scope, so transfers to another department are done by an administrator.
 - As decided on 2026-12-29, contacts and photos of female students have no extra restriction: anyone who may view the person sees them.
 
@@ -56,7 +57,7 @@ These are starting values. Administrators can change the last two roles and add 
 - Someone with both import permissions may approve their own upload.
 - If a row resembles someone in another department, the uploader is told that such a person exists, not who. An administrator decides.
 - When a department adds someone by hand who resembles a person elsewhere, nothing is shown to the department. The pair appears under Possible duplicates for the administrator.
-- Merging needs permission to change both people.
+- Merging needs permission to change both people. Undoing is for whoever merged, or someone who sees everybody.
 - An export contains exactly what the user's list shows, never confidential staff notes. Every export and downloaded report is recorded in the audit log.
 
 ## Alumni and events
@@ -85,6 +86,8 @@ These are starting values. Administrators can change the last two roles and add 
 
 - Nobody can change their own role, scope or status, so the last administrator cannot be locked out.
 - Nobody can change an account, or grant a role, with permissions they do not hold themselves.
+- Nobody can hand out departments or branches they do not have, or change an account that reaches further than their own.
+- The audit log shows personal details only to those who may see all people. Others see that something changed, when and by whom.
 - The Administration role always has every permission.
 - Anyone who manages users or roles must use two-step verification.
 - A new user, or one whose password was reset, must choose their own password first.

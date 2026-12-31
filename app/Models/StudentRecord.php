@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\AccessScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -24,5 +25,13 @@ class StudentRecord extends Model
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class)->orderByDesc('id');
+    }
+
+    /** The status as a department may see it: once a student has moved on, what happens there is not its business. */
+    public function statusFor(AccessScope $scope): string
+    {
+        $latest = $this->enrollments->first();
+
+        return ! $latest || $scope->allows($latest->department_id, $latest->branch_id) ? $this->status : 'moved';
     }
 }

@@ -24,6 +24,11 @@ class ProcessImport implements ShouldQueue
 
     public function __construct(private readonly int $batchId) {}
 
+    public function middleware(): array
+    {
+        return [new HidesQueryValues];
+    }
+
     public function handle(): void
     {
         $batch = ImportBatch::findOrFail($this->batchId);

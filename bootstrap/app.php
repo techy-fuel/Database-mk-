@@ -5,10 +5,12 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RejectInactiveUsers;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Spatie\Permission\Middleware\PermissionMiddleware;
@@ -39,6 +41,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+        // A database error quotes the values of the query. Names and numbers do not belong in a log file.
+        $exceptions->report(function (QueryException $e) {
+            if (! app()->isProduction()) {
+                return true;
+            }
+            $frame = collect($e->getTrace())->first(fn ($f) => str_starts_with($f['file'] ?? '', app_path()));
+            Log::error('Database error', ['code' => $e->errorInfo[1] ?? $e->getCode(), 'sql' => $e->getSql(), 'at' => $frame ? "{$frame['file']}:{$frame['line']}" : null]);
+
+            return false;
+        });
         $exceptions->respond(function (Response $response, Throwable $e, Request $request) {
             $status = $response->getStatusCode();
             if ($status === 419) {

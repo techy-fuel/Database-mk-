@@ -37,6 +37,11 @@ class SendCampaign implements ShouldQueue
 
     public function __construct(private readonly int $campaignId) {}
 
+    public function middleware(): array
+    {
+        return [new HidesQueryValues];
+    }
+
     public function handle(): void
     {
         $campaign = Campaign::with('template', 'event')->findOrFail($this->campaignId);
@@ -99,6 +104,13 @@ class SendCampaign implements ShouldQueue
         do {
             $batch = CampaignRecipient::where(['campaign_id' => $campaign->id, 'status' => 'pending'])
                 ->where(fn ($q) => $q->whereNull('next_attempt_at')->orWhere('next_attempt_at', '<=', now()))->orderBy('id')->limit(50)->get();
+            // The event's words were approved with the campaign. If somebody changed them, a person decides again.
+            $campaign->load('event');
+            if (isset($campaign->audience['event']) && $campaign->audience['event'] != Text::event($campaign->template, $campaign->event)) {
+                $campaign->advance(['sending'], 'paused', ['note' => __('messages.event_changed')]);
+
+                return null;
+            }
             foreach ($batch as $recipient) {
                 $began = microtime(true);
                 // Somebody may have cancelled it a moment ago.

@@ -32,7 +32,7 @@ export default function Index({ pairs, options }: { pairs: Paginated<Pair>; opti
         [t.contacts, (p) => p.contacts.map((c) => <div key={c}><Ltr>{c}</Ltr></div>)],
         [t.city, (p) => p.city && <UnitName unit={p.city} />],
         [t.address, (p) => <bdi>{[p.area, p.address].filter(Boolean).join(', ')}</bdi>],
-        [t.records, (p) => p.records.map((r, i) => <div key={i}>{t.categories[r.kind]} ({t.statuses[r.status]}){r.title && <> · <bdi>{r.title}</bdi></>}{unit(options.departments, r.department_id)}{unit(options.branches, r.branch_id)}</div>)],
+        [t.records, (p) => p.records.map((r, i) => <div key={i}>{t.categories[r.kind]} ({t.statuses[r.status] ?? t.movedAway}){r.title && <> · <bdi>{r.title}</bdi></>}{unit(options.departments, r.department_id)}{unit(options.branches, r.branch_id)}</div>)],
         [t.addedOn, (p) => day(p.created_at)],
     ];
 

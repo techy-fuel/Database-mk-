@@ -94,7 +94,9 @@ class AlumniController extends Controller
     private function alumnus(Request $request, int $id): Person
     {
         $person = $this->person($request, $id, true);
-        abort_unless($person->graduations()->exists(), 404);
+        // Only departments the person graduated from keep the alumni profile.
+        $scope = AccessScope::for($request->user());
+        abort_unless($person->graduations->contains(fn ($g) => $scope->allows($g->department_id, $g->branch_id)), 404);
 
         return $person;
     }

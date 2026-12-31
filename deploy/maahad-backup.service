@@ -1,0 +1,8 @@
+# /etc/systemd/system/maahad-backup.service: started by the timer of the same name.
+[Unit]
+Description=Maahad encrypted backup
+After=mysql.service
+
+[Service]
+Type=oneshot
+ExecStart=/var/www/maahad/deploy/backup.sh /etc/maahad/backup.conf

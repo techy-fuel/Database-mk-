@@ -118,7 +118,7 @@ export default function Index({ people, filters, options, saved }: Props) {
                                         <td className="min-w-64 space-y-1">
                                             {p.records.map((r, i) => (
                                                 <div key={i}>
-                                                    <span className={`badge ${r.status === 'active' ? '' : 'badge-off'}`}>{t.categories[r.kind]}: {t.statuses[r.status]}</span>{' '}
+                                                    <span className={`badge ${r.status === 'active' ? '' : 'badge-off'}`}>{t.categories[r.kind]}: {t.statuses[r.status] ?? t.movedAway}</span>{' '}
                                                     {r.title && <bdi>{r.title}</bdi>}
                                                     <span className="muted">
                                                         {r.title && (r.department_id || r.branch_id) && ' · '}

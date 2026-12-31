@@ -590,6 +590,8 @@ export const en = {
     recentImports: 'Recent imports',
     savedOf: ':saved of :all rows saved',
     latestCampaigns: 'Latest campaigns',
+    movedAway: 'Moved to another department',
+    changesHidden: 'Hidden: personal details need the right to see all people',
     importFields: {
         consent: 'Agreed to messages',
         graduation_year: 'Graduation year',

@@ -183,7 +183,7 @@ New tables: `audience_segments`, `message_templates`, `campaigns`, `campaign_rec
 |---|---|
 | `communication_consents.value_normalized` | Consent belongs to one number or address, not to whichever one the person has later. Existing rows were filled from their contacts |
 | `suppressions.recorded_by` | Shows who entered an opt-out |
-| `campaigns.audience` holds a copy of the filters and the approver | Changing an audience later cannot change what was approved |
+| `campaigns.audience` holds a copy of the filters and the approver | Changing an audience later cannot change what was approved. Since Phase 7 it also holds the event details used in the message; sending pauses if they change |
 | `campaigns.driver` (mock or live), fixed at approval | A test can never become a real sending |
 | `campaign_recipients` is unique per person and per address in a campaign | The database itself refuses a second message |
 | People left out are stored with a reason | "Why did they not get it?" can be answered later |

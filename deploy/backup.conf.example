@@ -1,0 +1,12 @@
+# /etc/maahad/backup.conf: readable by root only (chmod 600).
+APP_DIR=/var/www/maahad
+DB_NAME=maahad
+# MySQL user and password for reading, in a [client] section; also chmod 600.
+MYSQL_CNF=/etc/maahad/mysql.cnf
+BACKUP_DIR=/var/backups/maahad
+# The PUBLIC key from "age-keygen". The private key must never be on this server.
+AGE_RECIPIENT=
+# Older backups are removed, but only after a new one has succeeded.
+KEEP_DAYS=30
+# A second place, for example backup@other-server:maahad/ (rsync over SSH). Empty: no second copy.
+COPY_TO=

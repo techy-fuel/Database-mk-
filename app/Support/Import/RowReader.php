@@ -89,11 +89,11 @@ final class RowReader
         if ($text('city') !== '') {
             $input['city_id'] = $this->find('city', $text('city'));
             if ($input['city_id'] === null) {
-                if ($this->options['add_cities'] ?? false) {
+                if (($this->options['add_cities'] ?? false) && mb_strlen($text('city')) <= 100) {
                     $input['new_city'] = $text('city');
                     $notes[] = __('messages.import_new_city', ['city' => $text('city')]);
                 } else {
-                    $errors['city'] = __('messages.import_unknown_city', ['value' => $text('city')]);
+                    $errors['city'] = __('messages.import_unknown_city', ['value' => mb_strimwidth($text('city'), 0, 100, '…')]);
                 }
             }
         }
