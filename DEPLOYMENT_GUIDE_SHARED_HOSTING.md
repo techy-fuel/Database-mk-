@@ -1,6 +1,6 @@
 # Deployment on Shared Hosting (Hostinger)
 
-**Rehearsed on 2026-12-31 on a test machine that imitates shared hosting:** Apache, MariaDB 10.11, PHP 8.3, an ordinary user without root, and the PHP functions switched off that hosts often forbid. **Not yet done on Hostinger itself.** Menu names in hPanel may differ.
+**Rehearsed on 2026-12-31 on a test machine that imitates shared hosting:** Apache, MariaDB 10.11, PHP 8.3, an ordinary user without root, and the PHP functions switched off that hosts often forbid. **Installed as a demo without real data on a Hostinger Business plan the same day** (PHP 8.3, MariaDB 12.3). Backup, restore and update were not tried there. Menu names in hPanel may differ.
 
 For a server of your own (VPS) use [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) instead.
 
@@ -11,6 +11,7 @@ For a server of your own (VPS) use [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) in
 | Other customers | On the same machine | Isolation depends on the hosting company. A VPS is the safer place for personal data of minors |
 | Background work | No permanent program | A cron job works every minute, so imports and campaigns start up to a minute later |
 | Resources | Shared and limited | Very large imports or photo collections may reach the limits |
+| Other websites of the same account | All run as the same user | **A break-in at any of them, such as an outdated WordPress, also opens this system's settings, database and uploads.** For real data use a hosting account that holds nothing else, or a VPS |
 | Backups | On the same hosting account | **Someone must download one every week** |
 
 Moving to a VPS later is possible: a backup made here can be restored there.
@@ -26,10 +27,10 @@ Moving to a VPS later is possible: a backup made here can be restored there.
 
 1. *Subdomains*: create the subdomain. Note its folder, for example `domains/example.org/public_html/office`.
 2. *SSL*: install the certificate for the subdomain and turn on *Force HTTPS*.
-3. *PHP configuration*: PHP 8.4 or 8.3. Extensions: `bcmath`, `curl`, `fileinfo`, `gd`, `intl`, `mbstring`, `pdo_mysql`, `sodium`, `xml`, `zip`. Options: `upload_max_filesize` 12M or more, `post_max_size` 16M or more, `max_execution_time` 120 or more. The version applies to every site on the plan; check first that the existing website works with it.
+3. *PHP configuration*: PHP 8.4 or 8.3. Extensions: `bcmath`, `curl`, `fileinfo`, `gd`, `intl`, `mbstring`, `pdo_mysql`, `sodium`, `xml`, `zip`. Options: `upload_max_filesize` 12M or more, `post_max_size` 16M or more, `max_execution_time` 120 or more. On Hostinger only `sodium` was off. Change the settings of the new site only, not of existing ones.
 4. *Databases*: create a database and user. Note name, user and password.
 5. *SSH access*: turn it on.
-6. Leave the CDN off for this subdomain. It would pass personal data through further servers and hide visitors' addresses from the sign-in history.
+6. Leave the CDN off for this subdomain. It passes personal data through further servers. New sites have it on. Visitors' addresses in the sign-in history stay correct with it.
 
 ## 2. Upload
 
@@ -37,7 +38,8 @@ Upload the zip with the File Manager to `domains/example.org/`, the folder that 
 
 ```sh
 cd ~/domains/example.org
-php -v                                    # must be 8.3 or 8.4; if not, ask support for the path of that version
+export PATH=/opt/alt/php83/usr/bin:$PATH   # Hostinger: plain "php" may be another version than the website's
+php -v                                    # must be the version chosen in step 1, 8.3 or 8.4
 unzip -q maahad-release.zip
 ls -la public_html/office                 # must be new and empty, apart from a default page
 cp -a web/. public_html/office/
@@ -76,8 +78,10 @@ php artisan app:create-admin
 In hPanel, *Advanced > Cron jobs*, every minute (`* * * * *`):
 
 ```
-/usr/bin/php /home/u123456789/domains/example.org/maahad/artisan app:cron
+/opt/alt/php83/usr/bin/php /home/u123456789/domains/example.org/maahad/artisan app:cron
 ```
+
+Write the full path of the same PHP version. `/usr/bin/php` was 8.5 on Hostinger, which is not tested.
 
 It handles imports and campaigns, and makes the backup after 2 at night. Without it neither happens, and administrators see a warning. If only a longer interval is offered, everything still works, just later.
 
@@ -110,7 +114,7 @@ Upload the new zip beside `maahad`, then:
 
 ```sh
 cd ~/domains/example.org
-bash maahad/deploy/shared-hosting/update.sh maahad-release.zip public_html/office
+PHP=/opt/alt/php83/usr/bin/php bash maahad/deploy/shared-hosting/update.sh maahad-release.zip public_html/office
 ```
 
 It makes a backup, shows a maintenance page, replaces the program, keeps uploads and `.env`, and leaves the previous program in `maahad.old-…`. If a step fails, the site stays in maintenance mode. If the folder `maahad` is missing then, rename `maahad.old-…` back and move `storage` back into it, or ask a developer. Delete the old folder when everything works.

@@ -15,7 +15,9 @@ Test machine with Apache, MariaDB 10.11, PHP 8.3, an ordinary user, and `exec`, 
 | A backup from MariaDB restored into MySQL (moving to a VPS) | Restored, 200 of 200 people |
 | Pages with 20,000 people on MariaDB | At most 0.4 s |
 
-**Not tested:** Hostinger itself, its limits, and its cron.
+**On Hostinger, 2026-12-31:** the release was installed as a demo on a Business plan (PHP 8.3.38, MariaDB 12.3.4, their CDN in front), without real data. Checked from outside in Chromium: sign-in and two-step verification, 26 screens, Urdu, HTTPS and secure cookies, settings and program not reachable, correct visitor address even with a forged header. A file of 200 invented rows was checked by the cron job within 47 seconds and then discarded. The test password and session were made invalid afterwards.
+
+**Not tested on Hostinger:** approving an import, photos, backup, restore, update, load, and the limits of the plan.
 
 ## Phase 7, 2026-12-31
 

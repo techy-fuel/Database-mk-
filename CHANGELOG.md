@@ -7,6 +7,7 @@
 - `app:cron` does background work and the nightly backup from one cron job.
 - `app:backup`, `app:backup-key` and `app:restore`: encrypted backups without root access or other programs.
 - A release file with everything ready, and an update script.
+- Installed as a demo on Hostinger. The guide now names the right PHP path and the risk of sharing an account with other websites.
 
 ## Phase 7: Security and final checks (2026-12-31)
 
