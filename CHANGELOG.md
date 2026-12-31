@@ -1,5 +1,13 @@
 # Changelog
 
+## Shared hosting (2026-12-31)
+
+- The system can run on shared hosting such as Hostinger, as decided by the project owner, besides a VPS. See DEPLOYMENT_GUIDE_SHARED_HOSTING.md.
+- MariaDB is supported as well as MySQL.
+- `app:cron` does background work and the nightly backup from one cron job.
+- `app:backup`, `app:backup-key` and `app:restore`: encrypted backups without root access or other programs.
+- A release file with everything ready, and an update script.
+
 ## Phase 7: Security and final checks (2026-12-31)
 
 **Closed after an independent review of the code** (only the point about sign-in attempts concerned people without an account)

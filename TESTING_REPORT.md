@@ -1,5 +1,22 @@
 # Testing Report
 
+## Shared hosting, 2026-12-31
+
+Test machine with Apache, MariaDB 10.11, PHP 8.3, an ordinary user, and `exec`, `proc_open`, `symlink`, `disk_free_space` and the process functions switched off.
+
+| Check | Result |
+|---|---|
+| Automated tests on MySQL 8.0 and on MariaDB 10.11 | 245 passed on each |
+| Installation from the release file, first administrator, `app:check` | Passed |
+| Browser: two-step verification, import of 200 rows through cron, 3.7 MB photo, secure cookies | Passed |
+| Update with uploads and settings kept; wrong web folder refused | Passed |
+| Backup and restore of 20,000 people on MariaDB, and of a small database on MySQL | All 50 compared tables identical |
+| Damaged, cut-off or foreign backup, wrong key | Refused |
+| A backup from MariaDB restored into MySQL (moving to a VPS) | Restored, 200 of 200 people |
+| Pages with 20,000 people on MariaDB | At most 0.4 s |
+
+**Not tested:** Hostinger itself, its limits, and its cron.
+
 ## Phase 7, 2026-12-31
 
 | Check | Result |

@@ -82,7 +82,7 @@ Automated feature tests for each module against MySQL (not SQLite, whose collati
 | # | Question | Decision |
 |---|---|---|
 | D1 | PHP version on the server | 8.4. Current releases of Pest 5, spatie/laravel-backup 10 and OpenSpout 5 require it. 8.3 works with older releases of these |
-| D2 | Hosting | A VPS in the institution's name. Queue workers and scheduled tasks are unreliable on shared hosting |
+| D2 | Hosting | First a VPS. **Changed on 2026-12-31:** Hostinger shared hosting. Background work now runs from a cron job |
 
 ## 6. Information needed from the institution
 
