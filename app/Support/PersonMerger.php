@@ -71,6 +71,10 @@ final class PersonMerger
                 DB::table('event_registrations')->where(['person_id' => $kept->id, 'event_id' => $event])->update(['attendance' => $value]);
             }
 
+            // Messages already received follow the person, except where both were on the same campaign.
+            $moved['campaign_recipients'] = self::move('campaign_recipients', DB::table('campaign_recipients')->where('person_id', $other->id)
+                ->whereNotIn('campaign_id', DB::table('campaign_recipients')->where('person_id', $kept->id)->pluck('campaign_id'))->pluck('id')->all(), $kept->id);
+
             $mine = AlumniRecord::firstWhere('person_id', $kept->id);
             $theirs = AlumniRecord::firstWhere('person_id', $other->id);
             $alumni = [];
@@ -81,6 +85,7 @@ final class PersonMerger
                 $mine->update($alumni);
             }
 
+            $withdrawn = self::withdrawals($kept->id, $other->id);
             // Consent history follows the person, and points at the kept copy of a shared number.
             $consents = CommunicationConsent::where('person_id', $other->id)->get(['id', 'contact_id']);
             foreach ($consents as $consent) {
@@ -88,6 +93,11 @@ final class PersonMerger
                 $same = $old && ! in_array($old->id, $moved['person_contacts'])
                     ? $has->first(fn ($h) => $h->type === $old->type && $h->value_normalized === $old->value_normalized)?->id : $consent->contact_id;
                 DB::table('communication_consents')->where('id', $consent->id)->update(['person_id' => $kept->id, 'contact_id' => $same]);
+            }
+
+            // If either of the two had said no, that wins over an older or newer yes of the other.
+            foreach ($withdrawn as $i => $row) {
+                $withdrawn[$i] = CommunicationConsent::create([...$row, 'person_id' => $kept->id, 'status' => 'withdrawn', 'source' => 'merge', 'withdrawn_at' => now(), 'recorded_by' => $actor->id])->id;
             }
 
             $other->forceFill(['merged_into_id' => $kept->id])->save();
@@ -99,7 +109,7 @@ final class PersonMerger
 
             $merge = PersonMerge::create([
                 'kept_person_id' => $kept->id, 'merged_person_id' => $other->id, 'merged_by' => $actor->id,
-                'snapshot' => ['filled' => $filled, 'moved' => $moved, 'primary' => $primary, 'attended' => $attended, 'alumni' => $alumni, 'consents' => $consents->pluck('contact_id', 'id')],
+                'snapshot' => ['filled' => $filled, 'moved' => $moved, 'primary' => $primary, 'attended' => $attended, 'alumni' => $alumni, 'consents' => $consents->pluck('contact_id', 'id'), 'withdrawn' => $withdrawn],
             ]);
             AuditLog::record('person.merged', $kept, null, ['merged_person_id' => $other->id, 'name' => $other->full_name, 'filled' => array_keys($filled), 'moved' => array_filter($moved)]);
 
@@ -121,6 +131,7 @@ final class PersonMerger
                 DB::table($table)->whereIn('id', $ids)->where('person_id', $kept->id)->update(['person_id' => $other->id]);
             }
             DB::table('person_contacts')->whereIn('id', $snapshot['primary'])->where('person_id', $other->id)->update(['is_primary' => true]);
+            DB::table('communication_consents')->whereIn('id', $snapshot['withdrawn'] ?? [])->where(['person_id' => $kept->id, 'source' => 'merge'])->delete();
             foreach ($snapshot['consents'] as $id => $contactId) {
                 $exists = $contactId && DB::table('person_contacts')->where('id', $contactId)->exists();
                 DB::table('communication_consents')->where(['id' => $id, 'person_id' => $kept->id])->update(['person_id' => $other->id, 'contact_id' => $exists ? $contactId : null]);
@@ -145,6 +156,15 @@ final class PersonMerger
             self::pair($kept->id, $other->id, 'open', null);
             AuditLog::record('person.merge_undone', $kept, null, ['merged_person_id' => $other->id, 'name' => $other->full_name]);
         });
+    }
+
+    /** @return list<array{channel: string, purpose: string, value_normalized: ?string}> what either of the two has withdrawn */
+    private static function withdrawals(int ...$people): array
+    {
+        $latest = CommunicationConsent::whereIn('person_id', $people)->where('status', '!=', 'unknown')->orderByDesc('id')->get()
+            ->unique(fn ($c) => "$c->person_id|$c->channel|$c->purpose|$c->value_normalized");
+
+        return $latest->where('status', 'withdrawn')->map->only('channel', 'purpose', 'value_normalized')->unique()->values()->all();
     }
 
     /** Always in the same order, so two merges at once cannot block each other. @return array{Person, Person} */

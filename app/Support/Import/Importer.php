@@ -13,6 +13,8 @@ use App\Models\User;
 use App\Support\AccessScope;
 use App\Support\Alumni;
 use App\Support\DuplicateFinder;
+use App\Support\Messaging\Channels;
+use App\Support\Messaging\Reach;
 use App\Support\Normalize;
 use App\Support\PersonWriter;
 use Illuminate\Support\Facades\DB;
@@ -159,7 +161,7 @@ final class Importer
         $person = PersonWriter::save($approver, new Person, PersonWriter::validate($input, null));
         AuditLog::record('person.created', $person, null, ['import_batch_id' => $this->batch->id, ...PersonWriter::snapshot($person)]);
         $this->attach($person, $input);
-        $this->consents($person, $person->contacts()->pluck('id')->all(), $approver);
+        $this->consents($person, $person->contacts()->pluck('id')->all(), $input, $approver);
         foreach ($matches as $match) {
             if ($match['reason'] !== 'family') {
                 // Somebody looked at both and said they are two people.
@@ -202,7 +204,7 @@ final class Importer
         if ($old !== $new) {
             AuditLog::record('person.updated', $person, $old, ['import_batch_id' => $this->batch->id, ...$new]);
         }
-        $this->consents($person, $person->contacts()->whereNotIn('id', $known->pluck('id'))->pluck('id')->all(), $approver);
+        array_push($notes, ...$this->consents($person, $person->contacts()->whereNotIn('id', $known->pluck('id'))->pluck('id')->all(), $input, $approver));
 
         if ($this->hasRecord($person, $input)) {
             $notes[] = __('messages.import_has_record');
@@ -256,15 +258,45 @@ final class Importer
         }
     }
 
-    /** A number in a spreadsheet is not permission to send messages: consent starts as unknown. */
-    private function consents(Person $person, array $contactIds, User $approver): void
+    /**
+     * A number in a spreadsheet is not permission to send messages: consent starts as unknown. Only a column
+     * that says yes or no counts, and a yes never overrides somebody who has said no.
+     *
+     * @return list<string> notes for this row
+     */
+    private function consents(Person $person, array $newContacts, array $input, User $approver): array
     {
-        foreach ($person->contacts()->whereIn('id', $contactIds)->where('type', '!=', 'landline')->get() as $contact) {
-            CommunicationConsent::create([
-                'person_id' => $person->id, 'contact_id' => $contact->id, 'channel' => $contact->type === 'email' ? 'email' : 'whatsapp', 'purpose' => 'promotional',
-                'status' => 'unknown', 'source' => "import:{$this->batch->id}", 'given_by' => $contact->belongs_to === 'guardian' ? 'guardian' : 'self', 'recorded_by' => $approver->id,
-            ]);
+        $answer = $input['consent'] ?? null;
+        $listed = array_map(fn ($c) => Normalize::contact($c['type'], $c['value']), $input['contacts']);
+        $notes = [];
+        foreach ($person->contacts()->where('type', '!=', 'landline')->get() as $contact) {
+            $listedHere = in_array($contact->value_normalized, $listed, true);
+            if ($answer === null ? ! in_array($contact->id, $newContacts) : ! $listedHere) {
+                continue;
+            }
+            $channel = Channels::of($contact->type);
+            $row = [
+                'person_id' => $person->id, 'contact_id' => $contact->id, 'value_normalized' => $contact->value_normalized, 'channel' => $channel,
+                'source' => "import:{$this->batch->id}", 'given_by' => $contact->belongs_to === 'guardian' ? 'guardian' : 'self', 'recorded_by' => $approver->id,
+            ];
+            if ($answer === null) {
+                CommunicationConsent::create([...$row, 'purpose' => 'promotional', 'status' => 'unknown']);
+
+                continue;
+            }
+            $history = $person->consents()->where('channel', $channel)->where('status', '!=', 'unknown')->get();
+            foreach (CommunicationConsent::PURPOSES as $purpose) {
+                $now = Reach::latest($history, $purpose, $contact->value_normalized)?->status;
+                if ($answer === '1' && $now === 'withdrawn') {
+                    $notes[] = __('messages.import_consent_kept', ['value' => $contact->value_normalized]);
+                } elseif ($now !== ($answer === '1' ? 'granted' : 'withdrawn')) {
+                    // The file does not say when they agreed, so no date is made up.
+                    CommunicationConsent::create([...$row, 'purpose' => $purpose, 'status' => $answer === '1' ? 'granted' : 'withdrawn', 'withdrawn_at' => $answer === '1' ? null : now()]);
+                }
+            }
         }
+
+        return array_values(array_unique($notes));
     }
 
     private function city(string $name): int

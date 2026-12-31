@@ -82,6 +82,16 @@ class Person extends Model
         return $this->hasMany(EventRegistration::class);
     }
 
+    public function consents(): HasMany
+    {
+        return $this->hasMany(CommunicationConsent::class)->orderByDesc('id');
+    }
+
+    public function messages(): HasMany
+    {
+        return $this->hasMany(CampaignRecipient::class)->orderByDesc('id');
+    }
+
     public function customFieldValues(): HasMany
     {
         return $this->hasMany(CustomFieldValue::class);

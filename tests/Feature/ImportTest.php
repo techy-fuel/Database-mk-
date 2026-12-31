@@ -354,4 +354,25 @@ class ImportTest extends TestCase
         $this->assertDatabaseCount('graduations', 2);
         $this->assertDatabaseHas('alumni_records', ['country' => 'PK', 'occupation' => 'Teacher']);
     }
+
+    public function test_consent_column_counts_only_when_it_says_yes_or_no(): void
+    {
+        $admin = $this->admin();
+        $set = ['head' => [...self::HEAD, 'Consent'], 'columns' => ['full_name', 'father_name', 'mobile', 'registration_no', 'consent']];
+        $batch = $this->approve($this->import($admin, [['الف', 'والد', '03005550101', '1', 'yes'], ['ب', 'والد', '03005550102', '2', 'No'], ['ج', 'والد', '03005550103', '3', ''], ['د', 'والد', '03005550104', '4', 'maybe']], $set));
+        $this->assertSame('invalid', $this->row($batch, 5)->status);
+        $status = fn () => CommunicationConsent::where('purpose', 'promotional')->orderBy('id')->pluck('status', 'value_normalized')->all();
+        $this->assertSame(['+923005550101' => 'granted', '+923005550102' => 'withdrawn', '+923005550103' => 'unknown'], $status());
+        $this->assertNull(CommunicationConsent::where('status', 'granted')->first()->consented_at);
+
+        // The same people again, now with "yes" for everyone: the one who said no stays a no.
+        $again = $this->import($admin, [['الف', 'والد', '03005550101', '1', 'yes'], ['ب', 'والد', '03005550102', '2', 'yes']], $set);
+        foreach ([2 => 0, 3 => 1] as $row => $i) {
+            $this->put("/imports/$again->id/rows/{$this->row($again, $row)->id}/decision", ['resolution' => 'update', 'person_id' => Person::orderBy('id')->get()[$i]->id])->assertSessionHasNoErrors();
+        }
+        $this->approve($again);
+        $this->assertSame('withdrawn', $status()['+923005550102']);
+        $this->assertStringContainsString('+923005550102', json_encode($this->row($again, 3)->notes));
+        $this->assertSame(2, CommunicationConsent::where('status', 'granted')->count());
+    }
 }

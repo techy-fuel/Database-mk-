@@ -4,26 +4,38 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\AlumniController;
 use App\Http\Controllers\AssociationController;
+use App\Http\Controllers\CampaignController;
+use App\Http\Controllers\ConsentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DuplicateController;
 use App\Http\Controllers\EmploymentController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\GraduationController;
 use App\Http\Controllers\ImportController;
+use App\Http\Controllers\MessagingSettingsController;
+use App\Http\Controllers\OptOutController;
 use App\Http\Controllers\OrganisationController;
 use App\Http\Controllers\PeopleExportController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\PhotoController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SavedFilterController;
+use App\Http\Controllers\SegmentController;
 use App\Http\Controllers\SetupController;
 use App\Http\Controllers\StudentController;
+use App\Http\Controllers\TemplateController;
+use App\Http\Controllers\UnsubscribeController;
 use App\Http\Controllers\UserController;
 use App\Support\Permissions;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
 Route::post('/locale', [AccountController::class, 'locale'])->name('locale');
+
+Route::middleware(['signed', 'throttle:30,1'])->whereNumber('recipient')->group(function () {
+    Route::get('/unsubscribe/{recipient}', [UnsubscribeController::class, 'show'])->name('unsubscribe');
+    Route::post('/unsubscribe/{recipient}', [UnsubscribeController::class, 'store']);
+});
 
 Route::middleware('auth')->group(function () {
     // Reachable before the account is secured, because this is where it gets secured.
@@ -68,6 +80,7 @@ Route::middleware('auth')->group(function () {
                 Route::put('/people/{person}/employment/{record}', [EmploymentController::class, 'update'])->name('employment.update');
                 Route::post('/people/{person}/associations', [AssociationController::class, 'store'])->name('associations.store');
                 Route::put('/people/{person}/associations/{record}', [AssociationController::class, 'update'])->name('associations.update');
+                Route::post('/people/{person}/consents', [ConsentController::class, 'store'])->name('consents.store');
                 Route::post('/people/{person}/graduations', [GraduationController::class, 'store'])->name('graduations.store');
                 Route::put('/people/{person}/graduations/{record}', [GraduationController::class, 'update'])->name('graduations.update');
                 Route::delete('/people/{person}/graduations/{record}', [GraduationController::class, 'destroy'])->name('graduations.destroy');
@@ -118,6 +131,36 @@ Route::middleware('auth')->group(function () {
                     Route::put('/events/{event}/registrations/{registration}', [EventController::class, 'attendance'])->name('events.attendance');
                     Route::delete('/events/{event}/registrations/{registration}', [EventController::class, 'unregister'])->name('events.unregister');
                 });
+            });
+        });
+
+        Route::middleware('permission:'.Permissions::CAMPAIGNS_MANAGE)->prefix('messaging')->whereNumber(['campaign', 'segment', 'template', 'entry'])->group(function () {
+            Route::get('/campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
+            Route::post('/campaigns', [CampaignController::class, 'store'])->name('campaigns.store');
+            Route::get('/campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
+            Route::put('/campaigns/{campaign}', [CampaignController::class, 'update'])->name('campaigns.update');
+            Route::delete('/campaigns/{campaign}', [CampaignController::class, 'destroy'])->name('campaigns.destroy');
+            Route::post('/campaigns/{campaign}/submit', [CampaignController::class, 'submit'])->name('campaigns.submit');
+            Route::post('/campaigns/{campaign}/cancel', [CampaignController::class, 'cancel'])->name('campaigns.cancel');
+            Route::get('/audiences', [SegmentController::class, 'index'])->name('segments.index');
+            Route::post('/audiences', [SegmentController::class, 'store'])->name('segments.store');
+            Route::put('/audiences/{segment}', [SegmentController::class, 'update'])->name('segments.update');
+            Route::get('/templates', [TemplateController::class, 'index'])->name('templates.index');
+            Route::post('/templates', [TemplateController::class, 'store'])->name('templates.store');
+            Route::put('/templates/{template}', [TemplateController::class, 'update'])->name('templates.update');
+
+            Route::middleware('permission:'.Permissions::CAMPAIGNS_APPROVE)->group(function () {
+                Route::post('/campaigns/{campaign}/approve', [CampaignController::class, 'approve'])->name('campaigns.approve');
+                Route::post('/campaigns/{campaign}/return', [CampaignController::class, 'reject'])->name('campaigns.return');
+                Route::post('/campaigns/{campaign}/resume', [CampaignController::class, 'resume'])->name('campaigns.resume');
+                Route::post('/campaigns/{campaign}/retry', [CampaignController::class, 'retry'])->name('campaigns.retry');
+                Route::post('/audiences/{segment}/approve', [SegmentController::class, 'approve'])->middleware('permission:'.Permissions::PEOPLE_VIEW)->name('segments.approve');
+                Route::post('/templates/{template}/provider', [TemplateController::class, 'provider'])->name('templates.provider');
+                Route::get('/opt-outs', [OptOutController::class, 'index'])->name('optouts.index');
+                Route::post('/opt-outs', [OptOutController::class, 'store'])->name('optouts.store');
+                Route::delete('/opt-outs/{entry}', [OptOutController::class, 'destroy'])->name('optouts.destroy');
+                Route::get('/settings', [MessagingSettingsController::class, 'show'])->name('messaging.settings');
+                Route::post('/settings/{channel}/check', [MessagingSettingsController::class, 'check'])->whereIn('channel', ['whatsapp', 'email'])->middleware('throttle:10,1')->name('messaging.check');
             });
         });
 

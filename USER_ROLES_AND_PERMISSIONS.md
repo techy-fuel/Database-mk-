@@ -25,9 +25,11 @@ Two things decide access:
 | `people.export` | Export the people list to Excel | Yes | | |
 | `events.view` | See events and, with `people.view`, participants in scope | Yes | Yes | |
 | `events.manage` | Create events in scope, register people, mark attendance | Yes | | |
+| `campaigns.manage` | Prepare campaigns, audiences and templates; see results as numbers | Yes | | Yes |
+| `campaigns.approve` | Approve audiences (with `people.view`) and campaigns, opt-outs, channels | Yes | | |
 | `people.view-all` | Lift the scope limit | Yes | | |
 
-These are starting values. Administrators can change the last two roles and add new ones. The media team has only the dashboard and their own account until the communication module exists. Each later phase adds its own permissions.
+These are starting values. Administrators can change the last two roles and add new ones. On a system installed before Phase 5, tick `campaigns.manage` for the media team once under Roles: updates never change roles the institution may have adjusted.
 
 ## Scope
 
@@ -62,6 +64,14 @@ These are starting values. Administrators can change the last two roles and add 
 - A department keeps the right to update its own graduates.
 - Everyone with `events.view` sees every event and how many people are registered. Names are shown only for people in the user's scope.
 - Only someone who sees every department can create an event for the whole institution. Others choose their own department or branch.
+
+## Messages
+
+- The media team sees how many people a campaign reaches and why others are left out, never names or numbers. The list of recipients needs `people.view` and shows only people in the user's scope.
+- An audience contains only people its **approver** may see. Changing its filters removes the approval. How many people it holds is shown only after approval.
+- Every campaign needs approval. Someone with both permissions may approve their own.
+- Consent is recorded on the person's page by whoever may change that person. Lifting an opt-out needs `campaigns.approve` and a reason.
+- Keys are entered on the server only. The screens show the names of missing settings, never values.
 
 ## Safeguards
 

@@ -30,6 +30,12 @@ final class AccessScope
             ->where('user_id', $user->id)->get(['department_id', 'branch_id']));
     }
 
+    /** For lists of names that are not personal, such as departments. Never for people. */
+    public static function everything(): self
+    {
+        return new self(true, collect());
+    }
+
     public function allows(?int $departmentId, ?int $branchId): bool
     {
         return $this->unrestricted || $this->rows->contains(

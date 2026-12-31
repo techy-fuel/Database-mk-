@@ -159,7 +159,7 @@ The 22 departments and 6 branches from the website were confirmed on 2026-12-29 
 | `export_logs` has no `format` | Excel is the only format |
 | `queue` retry time raised to 35 minutes | A second worker must not repeat a long import |
 
-A merge moves records, new contacts, guardians and consent history to the kept person and fills only empty details. The other row stays, hidden, with `merged_into_id` set. Phase 5 must treat a withdrawn consent on either of two merged people as withdrawn.
+A merge moves records, new contacts, guardians and consent history to the kept person and fills only empty details. The other row stays, hidden, with `merged_into_id` set. A withdrawn consent on either of two merged people stays withdrawn; undoing the merge restores both.
 
 ### Changes made while building Phase 4
 
@@ -171,9 +171,34 @@ A merge moves records, new contacts, guardians and consent history to the kept p
 | No `current_city_id` | `people.city_id` already says where a person lives |
 | No `directory_visibility` | The directory is internal and follows people access. It will be needed if a public directory is ever wanted |
 | `alumni_engagements` has no `event_id` | Attendance is read from `event_registrations` instead of being copied |
-| `events.audience` is a category instead of a segment | Segments come with Phase 5 |
+| `events.audience` is a category instead of a segment | Registration decides who is invited; audiences for messages are separate (Phase 5) |
 | `events` has `department_id` and no soft delete | Decides who may change it; events are cancelled, never deleted |
 | Times are stored in Karachi time | `APP_TIMEZONE`; Pakistan has no daylight saving time |
+
+### Changes made while building Phase 5
+
+New tables: `audience_segments`, `message_templates`, `campaigns`, `campaign_recipients`, `message_logs`, `webhook_events`.
+
+| Change | Reason |
+|---|---|
+| `communication_consents.value_normalized` | Consent belongs to one number or address, not to whichever one the person has later. Existing rows were filled from their contacts |
+| `suppressions.recorded_by` | Shows who entered an opt-out |
+| `campaigns.audience` holds a copy of the filters and the approver | Changing an audience later cannot change what was approved |
+| `campaigns.driver` (mock or live), fixed at approval | A test can never become a real sending |
+| `campaign_recipients` is unique per person and per address in a campaign | The database itself refuses a second message |
+| People left out are stored with a reason | "Why did they not get it?" can be answered later |
+| Recipient status `simulated` and `unknown` | Test runs are never called sent; interrupted messages are not repeated |
+| `message_logs` has one row per attempt | Shows every try with its error |
+| `webhook_events` holds only a fingerprint | Enough to ignore repeats without storing personal data |
+
+**Who may receive a message**
+
+| | WhatsApp | Email |
+|---|---|---|
+| Notice | Consent to notices or to promotional messages | Unless declined |
+| Promotional | Consent to promotional messages | Consent to promotional messages |
+
+The latest entry counts; *unknown* entries are ignored. An entry in `suppressions` blocks everything. Under 18, or a current student without a date of birth, only a guardian's consent counts. The rules are applied when the list is made and again right before each message.
 
 ## 4. Row-level access
 

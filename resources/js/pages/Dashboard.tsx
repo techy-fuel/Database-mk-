@@ -4,7 +4,7 @@ import AppLayout from '@/layouts/AppLayout';
 import { useApp } from '@/lib/app';
 
 type Props = {
-    counts: { students?: number; teachers?: number; staff?: number; alumni?: number; departments?: number; branches?: number; users?: number };
+    counts: { students?: number; teachers?: number; staff?: number; alumni?: number; departments?: number; branches?: number; users?: number; campaigns?: number; audiences?: number };
     events: { id: number; title: string; location: string | null; starts_at: string }[] | null;
     signIns: { id: number; event: string; ip: string | null; occurred_at: string }[];
 };
@@ -12,6 +12,8 @@ type Props = {
 export default function Dashboard({ counts, signIns, events }: Props) {
     const { t, date, moment } = useApp();
     const tiles: [string, number | undefined, string][] = [
+        [t.campaignsWaiting, counts.campaigns, '/messaging/campaigns'],
+        [t.audiencesWaiting, counts.audiences, '/messaging/audiences'],
         [t.currentStudents, counts.students, '/people?category=student&status=active'],
         [t.currentTeachers, counts.teachers, '/people?category=teacher&status=active'],
         [t.currentStaff, counts.staff, '/people?category=staff&status=active'],

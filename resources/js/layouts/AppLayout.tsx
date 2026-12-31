@@ -15,6 +15,7 @@ export default function AppLayout({ title, actions, children }: { title: string;
         ['/people', t.people, can('people.view')],
         ['/alumni', t.alumni, can('people.view')],
         ['/events', t.events_, can('events.view')],
+        ['/messaging/campaigns', t.messaging, can('campaigns.manage')],
         ['/imports', t.imports, can('people.view') && can('imports.create')],
         ['/duplicates', t.duplicates, can('people.view') && can('people.merge')],
         ['/organisation', t.organisation, can('organisation.view')],
@@ -37,7 +38,7 @@ export default function AppLayout({ title, actions, children }: { title: string;
                 </div>
                 <nav id="nav" aria-label={t.menu} className={`${open ? 'block' : 'hidden'} mt-4 space-y-1 lg:block`}>
                     {auth?.secured && links.filter(([, , show]) => show).map(([href, label]) => (
-                        <Link key={href} href={href} className="nav-link display" aria-current={url.startsWith(href.startsWith('/setup') ? '/setup' : href) ? 'page' : undefined}>{label}</Link>
+                        <Link key={href} href={href} className="nav-link display" aria-current={url.startsWith(href.match(/^\/(setup|messaging)/)?.[0] ?? href) ? 'page' : undefined}>{label}</Link>
                     ))}
                     <Link href="/account" className="nav-link display" aria-current={url.startsWith('/account') ? 'page' : undefined}>{t.account}</Link>
                 </nav>

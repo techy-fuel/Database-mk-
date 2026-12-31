@@ -16,7 +16,7 @@ type Props = EventChoices & {
 const Person = ({ p }: { p: Named }) => <><bdi>{p.full_name}</bdi>{p.father_name && <span className="muted"> · <bdi>{p.father_name}</bdi></span>}</>;
 
 export default function Show({ event, counts, participants, found, search, manageable, started, ...choices }: Props) {
-    const { t, moment } = useApp();
+    const { t, moment, can } = useApp();
     const [editing, setEditing] = useState(false);
     const [removing, setRemoving] = useState<Participant | null>(null);
     const [problem, setProblem] = useState('');
@@ -40,6 +40,7 @@ export default function Show({ event, counts, participants, found, search, manag
         <AppLayout title={event.title} actions={(
             <div className="flex flex-wrap gap-2">
                 <Link href="/events" className="btn btn-outline">{t.back}</Link>
+                {planned && can('campaigns.manage') && <Link href={`/messaging/campaigns?event=${event.id}`} className="btn btn-outline">{t.announce}</Link>}
                 {manageable && <button type="button" className="btn" onClick={() => setEditing(true)}>{t.editEvent}</button>}
             </div>
         )}>

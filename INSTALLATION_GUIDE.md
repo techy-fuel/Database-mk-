@@ -38,13 +38,17 @@ PHP 8.4 (8.3 also works) with `pdo_mysql`, `mbstring`, `xml`, `curl`, `intl`, `g
 
 4. Run `php artisan serve` and open <http://localhost:8000>. At first sign-in the administrator sets up two-step verification with an authenticator app and saves the recovery codes.
 
-5. In a second window run `php artisan queue:work --timeout=1800`. Imports need it. `php artisan serve` keeps PHP's default 2 MB upload limit; for larger files raise `upload_max_filesize` and `post_max_size` in `php.ini`.
+5. In a second window run `php artisan queue:work --timeout=1800`. Imports and campaigns need it. `php artisan serve` keeps PHP's default 2 MB upload limit; for larger files raise `upload_max_filesize` and `post_max_size` in `php.ini`.
 
 ## First setup
 
 Open **Institution setup** and add academic sessions, courses, classes and cities, then link departments to the branches where they run. A student can only be placed in a department at a branch where it runs.
 
 Phone numbers without a country code are read as Pakistani. Change `PHONE_REGION` in `.env` for another country. Dates and event times use Karachi time; `APP_TIMEZONE` changes it, but only before any data is entered.
+
+## Messages
+
+WhatsApp and email start in **test mode**: campaigns run completely, but nothing is sent. Keep it so on development and test copies. **Messages → Channels** shows the mode and which settings are missing. Going live is described in [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md).
 
 ## Tests
 

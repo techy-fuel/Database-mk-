@@ -1,5 +1,23 @@
 # Testing Report
 
+## Phase 5, 2026-12-31
+
+| Check | Result |
+|---|---|
+| Automated tests, MySQL 8.0, PHP 8.3 | 216 passed, 2,746 assertions |
+| Automated tests, MySQL 8.0, PHP 8.4 | Run on GitHub for every push; see the Actions tab |
+| Five browser journeys in Chromium | All 117 checks passed |
+| Audience of 6,000 invented people | Counted in 1.3 s; whole campaign in test mode in 69 s, 53 MB memory |
+| Update of an existing database, and back | Consent rows kept and completed |
+| TypeScript check, build, code style | Passed |
+| Known vulnerabilities (`composer audit`, `npm audit`) | None, after updating the Excel reader |
+
+**Covered (exit test of this phase):** no consent, consent for another purpose, channel or number, withdrawn consent, opt-out, children and guardians, consent withdrawn after approval, archived people, shared numbers, merging. In none of these does a message leave. Also: test mode sends nothing and never says "sent"; approval and scope; scheduling; retries, pausing on a wrong key, interrupted and uncertain messages; forged, repeated and late reports; STOP in English and Urdu, also from people who hide their number; the unsubscribe link; permissions on every route. Eight screens were checked for overflow in Urdu at 1300 and 390 px.
+
+**Not tested:** a real WhatsApp number or email provider. Meta's answers were imitated according to its documentation. Also Firefox and Safari, screen readers, a real server.
+
+**Known limits:** replies other than STOP are not shown; email shows only that the provider accepted it.
+
 ## Phase 4, 2026-12-29
 
 | Check | Result |

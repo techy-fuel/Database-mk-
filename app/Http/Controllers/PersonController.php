@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\FindsPeople;
 use App\Models\AuditLog;
 use App\Models\City;
+use App\Models\CommunicationConsent;
 use App\Models\CustomField;
 use App\Models\DuplicateCandidate;
 use App\Models\EmploymentRecord;
@@ -14,9 +15,12 @@ use App\Models\PersonAssociation;
 use App\Models\PersonMerge;
 use App\Models\SavedFilter;
 use App\Models\StudentRecord;
+use App\Models\Suppression;
 use App\Support\AccessScope;
 use App\Support\Alumni;
 use App\Support\DuplicateFinder;
+use App\Support\Messaging\Channels;
+use App\Support\Messaging\Reach;
 use App\Support\Permissions;
 use App\Support\PersonSearch;
 use App\Support\PersonWriter;
@@ -118,6 +122,7 @@ class PersonController extends Controller
                     ...$e->only('id', 'type', 'note'), 'occurred_on' => $e->occurred_on->toDateString(), 'by' => $e->recorder?->name,
                 ]),
             ],
+            'messaging' => $this->messaging($person),
             'events' => $user->can(Permissions::EVENTS_VIEW)
                 ? $person->eventRegistrations()->with('event')->get()->sortByDesc('event.starts_at')->map(fn ($r) => [
                     'id' => $r->event_id, 'title' => $r->event->title, 'status' => $r->event->status, 'attendance' => $r->attendance, 'starts_at' => $r->event->starts_at->format('Y-m-d\TH:i'),
@@ -205,6 +210,35 @@ class PersonController extends Controller
         AuditLog::record('person.restored', $person);
 
         return back()->with('success', 'saved');
+    }
+
+    /** What the person agreed to for each number and address, and the messages they were sent. */
+    private function messaging(Person $person): array
+    {
+        $rows = $person->consents()->with('recorder')->get();
+        $known = $rows->where('status', '!=', 'unknown')->values();
+
+        return [
+            'contacts' => $person->contacts->filter(fn ($c) => $c->is_valid && Channels::of($c->type))->map(function ($c) use ($known) {
+                $channel = Channels::of($c->type);
+                $mine = $known->where('channel', $channel)->values();
+
+                return [
+                    'id' => $c->id, 'channel' => $channel, 'address' => $c->value_normalized,
+                    'blocked' => Suppression::where(['channel' => $channel, 'value_normalized' => $c->value_normalized])->exists(),
+                    ...collect(CommunicationConsent::PURPOSES)->mapWithKeys(fn ($p) => [$p => Reach::latest($mine, $p, $c->value_normalized)?->status])->all(),
+                ];
+            })->values(),
+            'history' => $known->map(fn ($r) => [
+                ...$r->only('id', 'channel', 'purpose', 'status', 'source', 'given_by'), 'address' => $r->value_normalized, 'by' => $r->recorder?->name,
+                'on' => ($r->withdrawn_at ?? $r->consented_at)?->toDateString(),
+            ]),
+            'messages' => $person->messages()->where('status', '!=', 'skipped')->with('campaign.template')->limit(20)->get()->map(fn ($m) => [
+                'id' => $m->id, 'campaign' => $m->campaign->name, 'channel' => $m->campaign->template->channel, 'status' => $m->status, 'on' => $m->created_at->toDateString(),
+            ]),
+            'minor' => Reach::minor($person, Reach::currentStudents(collect([$person->id]))->isNotEmpty()),
+            'age' => config('messaging.consent_age'),
+        ];
     }
 
     private function row(Person $p, AccessScope $scope): array

@@ -14,7 +14,7 @@ final class Fields
     public const REPEATABLE = ['mobile', 'whatsapp', 'landline', 'email', 'guardian_mobile', 'address', 'notes'];
 
     private const COMMON = ['full_name', 'full_name_latin', 'father_name', 'gender', 'date_of_birth', 'mobile', 'whatsapp', 'landline', 'email',
-        'guardian_name', 'guardian_relation', 'guardian_mobile', 'city', 'area', 'address', 'notes', 'department', 'branch'];
+        'guardian_name', 'guardian_relation', 'guardian_mobile', 'city', 'area', 'address', 'notes', 'department', 'branch', 'consent'];
 
     private const EXTRA = [
         'student' => ['registration_no', 'admitted_on', 'admission_year', 'course', 'class', 'starts_on', 'ended_on'],
@@ -43,6 +43,7 @@ final class Fields
         'notes' => ['notes', 'remarks', 'note', 'کیفیت', 'نوٹ', 'ریمارکس'],
         'department' => ['department', 'dept', 'شعبہ'],
         'branch' => ['branch', 'campus', 'شاخ'],
+        'consent' => ['consent', 'message consent', 'whatsapp consent', 'agreed to messages', 'رضامندی', 'پیغامات کی اجازت'],
         'registration_no' => ['registration no', 'registration number', 'reg no', 'reg', 'reg number', 'gr no', 'admission no', 'roll no', 'رجسٹریشن نمبر', 'داخلہ نمبر', 'رجسٹر نمبر'],
         'admitted_on' => ['admission date', 'date of admission', 'تاریخ داخلہ'],
         'admission_year' => ['admission year', 'year of admission', 'سال داخلہ'],

@@ -67,6 +67,31 @@ class RoutePermissionTest extends TestCase
             ['post', '/duplicates/1/merge', 'people.view', 'people.merge'],
             ['post', '/duplicates/1/dismiss', 'people.view', 'people.merge'],
             ['post', '/merges/1/undo', 'people.view', 'people.merge'],
+            ['post', '/people/1/consents', 'people.view', 'people.manage'],
+            ['get', '/messaging/campaigns', 'campaigns.manage'],
+            ['post', '/messaging/campaigns', 'campaigns.manage'],
+            ['get', '/messaging/campaigns/1', 'campaigns.manage'],
+            ['put', '/messaging/campaigns/1', 'campaigns.manage'],
+            ['delete', '/messaging/campaigns/1', 'campaigns.manage'],
+            ['post', '/messaging/campaigns/1/submit', 'campaigns.manage'],
+            ['post', '/messaging/campaigns/1/cancel', 'campaigns.manage'],
+            ['get', '/messaging/audiences', 'campaigns.manage'],
+            ['post', '/messaging/audiences', 'campaigns.manage'],
+            ['put', '/messaging/audiences/1', 'campaigns.manage'],
+            ['get', '/messaging/templates', 'campaigns.manage'],
+            ['post', '/messaging/templates', 'campaigns.manage'],
+            ['put', '/messaging/templates/1', 'campaigns.manage'],
+            ['post', '/messaging/campaigns/1/approve', 'campaigns.manage', 'campaigns.approve'],
+            ['post', '/messaging/campaigns/1/return', 'campaigns.manage', 'campaigns.approve'],
+            ['post', '/messaging/campaigns/1/resume', 'campaigns.manage', 'campaigns.approve'],
+            ['post', '/messaging/campaigns/1/retry', 'campaigns.manage', 'campaigns.approve'],
+            ['post', '/messaging/audiences/1/approve', 'campaigns.manage', 'campaigns.approve', 'people.view'],
+            ['post', '/messaging/templates/1/provider', 'campaigns.manage', 'campaigns.approve'],
+            ['get', '/messaging/opt-outs', 'campaigns.manage', 'campaigns.approve'],
+            ['post', '/messaging/opt-outs', 'campaigns.manage', 'campaigns.approve'],
+            ['delete', '/messaging/opt-outs/1', 'campaigns.manage', 'campaigns.approve'],
+            ['get', '/messaging/settings', 'campaigns.manage', 'campaigns.approve'],
+            ['post', '/messaging/settings/email/check', 'campaigns.manage', 'campaigns.approve'],
             ['get', '/users', 'users.view'],
             ['get', '/users/create', 'users.manage'],
             ['post', '/users', 'users.manage'],
@@ -101,7 +126,9 @@ class RoutePermissionTest extends TestCase
     /** Fails when somebody adds a page and forgets to protect it. */
     public function test_every_route_is_public_on_purpose_or_requires_sign_in(): void
     {
-        $public = ['/', 'up', 'login', 'locale', 'two-factor-challenge', 'storage/{path}'];
+        $public = ['/', 'up', 'login', 'locale', 'two-factor-challenge', 'storage/{path}',
+            // These prove themselves with a signature; see MessagingTest.
+            'unsubscribe/{recipient}', 'webhooks/whatsapp'];
         foreach (Route::getRoutes() as $route) {
             $protected = collect($route->gatherMiddleware())->contains(fn ($m) => is_string($m) && str_starts_with($m, 'auth'));
             $this->assertTrue($protected || in_array($route->uri(), $public), "{$route->uri()} is unprotected");

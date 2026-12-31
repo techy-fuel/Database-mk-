@@ -1,5 +1,19 @@
 # Changelog
 
+## Phase 5: Communication (2026-12-31)
+
+- Consent for notices and for promotional messages, recorded separately for each number and address, with who agreed, how and when. Entries are added, never changed.
+- A guardian must agree for anyone under 18, and for current students without a date of birth.
+- Audiences by category, status, department, branch, course, session, graduation or admission year, city, country, gender and event registration.
+- Message templates in Urdu and English with fields such as name and event; WhatsApp templates can be sent to Meta for approval.
+- Campaigns: preview with reasons for everyone left out, approval, scheduling, stopping, resuming, results, and one more try for failed messages.
+- WhatsApp through Meta's official Cloud API, and email. Both start in test mode, in which nothing is sent and results say "Tested, not sent".
+- Delivery reports, STOP replies, WhatsApp's own marketing switch, and an unsubscribe link in every email.
+- Opt-out list, consent and message history on each person, "Announce" on events, waiting approvals on the dashboard.
+- Imports can read a consent column. A yes never overrides an earlier no.
+- Merging two people keeps a no given by either.
+- Excel reader updated to 4.33.3, which closes three security advisories.
+
 ## Phase 4: Alumni network (2026-12-29)
 
 - A graduation is recorded by itself when a student is marked as graduated, linked to the student record. Old graduates without a student record can be added by hand or imported.

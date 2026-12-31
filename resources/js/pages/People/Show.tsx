@@ -8,6 +8,7 @@ import {
 import AppLayout from '@/layouts/AppLayout';
 import { useApp, type SharedProps, type Unit } from '@/lib/app';
 import type { CustomField } from './Form';
+import Messaging, { type MessagingData } from './Messaging';
 
 type Id = number | null;
 type Enrollment = { id: number; department_id: number; branch_id: number; course_id: Id; class_id: Id; academic_session_id: Id; starts_on: string; ends_on: string | null; end_reason: string | null };
@@ -22,6 +23,7 @@ type Props = {
     graduations: Graduation[];
     alumni: { profile: Profile; engagements: Engagement[] } | null;
     events: { id: number; title: string; status: string; attendance: string; starts_at: string }[];
+    messaging: MessagingData;
     countries: string[];
     cities: Unit[];
     person: {
@@ -46,7 +48,7 @@ type Dialog =
     | { kind: 'job'; job: Job }
     | { kind: 'association'; association: Association };
 
-export default function Show({ person, students, jobs, associations, fields, options, manageable, merges, graduations, alumni, events, countries, cities }: Props) {
+export default function Show({ person, students, jobs, associations, fields, options, manageable, merges, graduations, alumni, events, messaging, countries, cities }: Props) {
     const { t, day, hijri, can, locale, moment, country } = useApp();
     const { errors } = usePage<SharedProps>().props;
     const list = useOptionList();
@@ -213,6 +215,8 @@ export default function Show({ person, students, jobs, associations, fields, opt
                     </Card>
                 </div>
             )}
+
+            <Messaging url={`/people/${person.id}`} data={messaging} manageable={manageable} />
 
             {events.length > 0 && (
                 <Card title={t.events_}>

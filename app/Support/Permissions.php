@@ -46,6 +46,12 @@ final class Permissions
     /** Create events and record participants and attendance, within the user's scope. */
     public const EVENTS_MANAGE = 'events.manage';
 
+    /** Write templates, choose approved audiences, prepare campaigns and see their results. Shows no names or numbers. */
+    public const CAMPAIGNS_MANAGE = 'campaigns.manage';
+
+    /** Approve audiences and campaigns, manage opt-outs and the connection to WhatsApp and email. */
+    public const CAMPAIGNS_APPROVE = 'campaigns.approve';
+
     public const ADMINISTRATION = 'administration';
 
     /** @return list<string> */
@@ -69,6 +75,8 @@ final class Permissions
             self::PEOPLE_EXPORT,
             self::EVENTS_VIEW,
             self::EVENTS_MANAGE,
+            self::CAMPAIGNS_MANAGE,
+            self::CAMPAIGNS_APPROVE,
         ];
     }
 
@@ -77,7 +85,7 @@ final class Permissions
     {
         return [
             'department_user' => [self::ORGANISATION_VIEW, self::PEOPLE_VIEW, self::PEOPLE_MANAGE, self::EVENTS_VIEW],
-            'media_team' => [],
+            'media_team' => [self::CAMPAIGNS_MANAGE],
         ];
     }
 }

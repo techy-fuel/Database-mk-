@@ -83,7 +83,7 @@ final class RowReader
             'full_name' => $text('full_name'), 'full_name_latin' => $text('full_name_latin') ?: null, 'father_name' => $text('father_name') ?: null,
             'gender' => $try('gender', $this->gender(...)) ?? ($this->defaults['gender'] ?? null),
             'date_of_birth' => $date('date_of_birth'), 'area' => $text('area') ?: null, 'address' => $text('address') ?: null, 'notes' => $text('notes') ?: null,
-            'contacts' => [], 'guardians' => [], 'custom' => [],
+            'contacts' => [], 'guardians' => [], 'custom' => [], 'consent' => $try('consent', $this->yesNo(...)),
         ];
 
         if ($text('city') !== '') {

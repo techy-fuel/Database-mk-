@@ -69,7 +69,7 @@ Permissions are granular; these are the starting role presets.
 | Import | Yes, and approve | If granted, scope only | No |
 | Export | Yes, logged | If granted, scope only, logged | Campaign reports without contact details |
 | Merge duplicates | Yes | Suggest only | No |
-| Segments | Create, approve | No | Create, request approval |
+| Audiences | Create, approve | No | Create, request approval |
 | Campaigns | All | No | Create, manage; approval rule is decision Q9 |
 | Users, roles, settings, audit log | Yes | No | No |
 
@@ -109,11 +109,11 @@ Automated feature tests for each module against MySQL (not SQLite, whose collati
 
 - Q16. Should department users create events for their own department? Now they can only view events; administrators create them. It is one tick under Roles.
 
-**Before Phase 5**
+**From Phase 5: needed before real messages are sent**
 
-- Announcements to alumni and event participants need the messaging module, so they come with Phase 5.
+Phase 5 uses the careful choice until these are answered.
 
-- Q9. Must an administrator approve every campaign before it is sent?
-- Q10. Meta Business verification, WhatsApp number and email provider: do these exist?
-- Q11. Age at which a student consents personally rather than through a guardian, and legal advice for the applicable country.
+- Q9. Must an administrator approve every campaign before it is sent? Now: yes, always.
+- Q10. Meta Business verification, WhatsApp number and email provider: do these exist? Now: test mode.
+- Q11. Age at which a student consents personally rather than through a guardian, and legal advice for the applicable country. Now: 18, set by `MESSAGING_CONSENT_AGE`.
 - Q12. Retention period for former students' and staff records.
