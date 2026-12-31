@@ -228,12 +228,9 @@ class ImportController extends Controller
         return redirect()->route('imports.index')->with('success', 'discarded');
     }
 
-    /** Own uploads; other people's only for an approver who may see everybody. */
     private function visible(Request $request)
     {
-        $user = $request->user();
-
-        return ImportBatch::query()->when(! ($user->can(Permissions::IMPORTS_APPROVE) && $user->can(Permissions::PEOPLE_VIEW_ALL)), fn ($q) => $q->where('uploaded_by', $user->id));
+        return ImportBatch::visibleTo($request->user());
     }
 
     private function batch(Request $request, int $id): ImportBatch

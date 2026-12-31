@@ -52,6 +52,9 @@ final class Permissions
     /** Approve audiences and campaigns, manage opt-outs and the connection to WhatsApp and email. */
     public const CAMPAIGNS_APPROVE = 'campaigns.approve';
 
+    /** Figures about people in the user's scope, on screen, on paper and as Excel. Contains no names. */
+    public const REPORTS_VIEW = 'reports.view';
+
     public const ADMINISTRATION = 'administration';
 
     /** @return list<string> */
@@ -77,6 +80,7 @@ final class Permissions
             self::EVENTS_MANAGE,
             self::CAMPAIGNS_MANAGE,
             self::CAMPAIGNS_APPROVE,
+            self::REPORTS_VIEW,
         ];
     }
 
@@ -84,7 +88,7 @@ final class Permissions
     public static function presets(): array
     {
         return [
-            'department_user' => [self::ORGANISATION_VIEW, self::PEOPLE_VIEW, self::PEOPLE_MANAGE, self::EVENTS_VIEW],
+            'department_user' => [self::ORGANISATION_VIEW, self::PEOPLE_VIEW, self::PEOPLE_MANAGE, self::EVENTS_VIEW, self::REPORTS_VIEW],
             'media_team' => [self::CAMPAIGNS_MANAGE],
         ];
     }

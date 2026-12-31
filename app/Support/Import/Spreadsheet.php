@@ -60,14 +60,14 @@ final class Spreadsheet
         }
     }
 
-    /** Every value is written as text, so a name like "=HYPERLINK(...)" can never run as a formula. */
+    /** Every text is written as text, so a name like "=HYPERLINK(...)" can never run as a formula. Whole numbers stay numbers. */
     public static function write(string $path, iterable $rows): int
     {
         $writer = new Writer;
         $writer->openToFile($path);
         $count = 0;
         foreach ($rows as $row) {
-            $writer->addRow(new Row(array_map(fn ($v) => new Cell\StringCell((string) $v, null), array_values($row))));
+            $writer->addRow(new Row(array_map(fn ($v) => is_int($v) ? new Cell\NumericCell($v, null) : new Cell\StringCell((string) $v, null), array_values($row))));
             $count++;
         }
         $writer->close();

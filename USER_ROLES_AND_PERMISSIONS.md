@@ -27,6 +27,7 @@ Two things decide access:
 | `events.manage` | Create events in scope, register people, mark attendance | Yes | | |
 | `campaigns.manage` | Prepare campaigns, audiences and templates; see results as numbers | Yes | | Yes |
 | `campaigns.approve` | Approve audiences (with `people.view`) and campaigns, opt-outs, channels | Yes | | |
+| `reports.view` | With `people.view`: people report in scope, on screen, as Excel or PDF | Yes | Yes | |
 | `people.view-all` | Lift the scope limit | Yes | | |
 
 These are starting values. Administrators can change the last two roles and add new ones. An update grants a new starting permission once, when it first exists; later changes made by the institution are kept.
@@ -72,6 +73,13 @@ These are starting values. Administrators can change the last two roles and add 
 - Every campaign needs approval. Someone with both permissions may approve their own.
 - Consent is recorded on the person's page by whoever may change that person. Lifting an opt-out needs `campaigns.approve` and a reason.
 - Keys are entered on the server only. The screens show the names of missing settings, never values.
+
+## Reports
+
+- A report holds figures and no names. Department users get figures for their own departments only.
+- The campaign report needs `campaigns.manage`, so the media team sees results as numbers without anyone's details.
+- Recently added people and recent imports appear on the dashboard only for those who may open them.
+- Every Excel report is recorded in the audit log. Printing happens on the user's computer and is not recorded.
 
 ## Safeguards
 

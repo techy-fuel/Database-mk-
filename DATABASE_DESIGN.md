@@ -200,6 +200,20 @@ New tables: `audience_segments`, `message_templates`, `campaigns`, `campaign_rec
 
 The latest entry counts; *unknown* entries are ignored. An entry in `suppressions` blocks everything. Under 18, or a current student without a date of birth, only a guardian's consent counts. The rules are applied when the list is made and again right before each message.
 
+### Changes made while building Phase 6
+
+No table or column was added. Figures are counted from the records each time, not stored. The new permission `reports.view` is added by the seeder during an update.
+
+| Term | Meaning in every report |
+|---|---|
+| Current student | Has a student record with status *active* |
+| Former student | Graduated or left, and has no active or suspended student record |
+| Alumni | Has a recorded graduation, also when studying again |
+| Current teacher or staff | Has an appointment that has not ended |
+| By department or branch | Each person counts once in each place they belong to, so places can add up to more than the total |
+
+Archived people are not counted. A graduation with only a Hijri year is listed under that year, because one Hijri year touches two Gregorian years.
+
 ## 4. Row-level access
 
 - Permissions decide **what** a user may do; `user_scopes` decide **to whose records**.

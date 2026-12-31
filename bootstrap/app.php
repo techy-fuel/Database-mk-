@@ -44,7 +44,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($status === 419) {
                 return back()->withErrors(['session' => __('messages.session_expired')]);
             }
-            if (! $request->expectsJson() && (in_array($status, [403, 404, 429]) || ($status >= 500 && ! config('app.debug')))) {
+            if (! $request->expectsJson() && (in_array($status, [403, 404, 405, 429]) || ($status >= 500 && ! config('app.debug')))) {
                 return Inertia::render('Error', ['status' => $status])->toResponse($request)->setStatusCode($status);
             }
 

@@ -1,5 +1,23 @@
 # Testing Report
 
+## Phase 6, 2026-12-31
+
+| Check | Result |
+|---|---|
+| Automated tests, MySQL 8.0, PHP 8.3 | 228 passed, 3,193 assertions |
+| Automated tests, MySQL 8.0, PHP 8.4 | Run on GitHub for every push; see the Actions tab |
+| Six browser journeys in Chromium | All 131 checks passed |
+| Full people report with 8,000 invented people | 0.3 s to count for an administrator, 0.1 s for one department |
+| PDF through the print window, English and Urdu | Pages, headings, tables, bars and Urdu text checked by eye |
+| TypeScript check, build, code style | Passed |
+| Known vulnerabilities (`composer audit`, `npm audit`) | None |
+
+**Covered (exit test of this phase):** each figure in the people report is compared with a hand-counted set of people that includes someone suspended, someone who left, an old graduate who studies again, a graduate with only a Hijri year, and an archived person. Every number that can be opened is compared with the list it opens, for everybody, for one department, for one department in one branch, and for a department user. Also: departments see only their own figures; the media team sees no names; test campaigns never count as sent; Excel holds the same figures as the page, as real numbers. Three screens were checked for overflow in Urdu at 1300 and 390 px.
+
+**Defects found and fixed:** the graduation table failed on MySQL's strict grouping rule; an address that only accepts saved forms showed a bare error page. Some browser checks occasionally read a page before it was drawn; the checks now wait for it.
+
+**Not tested:** printing from Firefox, Safari and phones, real data, real campaign results, screen readers, a real server.
+
 ## Phase 5, 2026-12-31
 
 | Check | Result |

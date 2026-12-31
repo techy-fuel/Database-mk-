@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\Permissions;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -56,5 +58,11 @@ class ImportBatch extends Model
     public function editable(): bool
     {
         return in_array($this->status, ['review', 'submitted', 'done', 'failed']);
+    }
+
+    /** Own uploads; other people's only for an approver who may see everybody. */
+    public static function visibleTo(User $user): Builder
+    {
+        return self::query()->when(! ($user->can(Permissions::IMPORTS_APPROVE) && $user->can(Permissions::PEOPLE_VIEW_ALL)), fn ($q) => $q->where('uploaded_by', $user->id));
     }
 }

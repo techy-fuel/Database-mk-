@@ -1,5 +1,16 @@
 # Changelog
 
+## Phase 6: Reporting (2026-12-31)
+
+- Dashboard: registered people, current and former students, alumni, teachers and staff; charts by department, branch, graduation year and city; recently added people, recent imports, latest campaigns. Each user sees only what their permissions and departments allow.
+- People report: overview, departments, branches, courses, gender, cities, admission and graduation years, for everybody or one department or branch.
+- Campaign report for any period, with test runs in a separate table.
+- Every figure is counted when the page opens. Figures about people open the list of exactly those people.
+- Reports as Excel files with real numbers, recorded in the audit log, and as PDF through the browser's print window, in English and Urdu.
+- New permission `reports.view` for administrators and department users.
+- "Former student" as a category in the people list, saved filters and audiences.
+- An address that only accepts saved forms now shows the normal "not found" page instead of a bare error.
+
 ## Phase 5: Communication (2026-12-31)
 
 - Consent for notices and for promotional messages, recorded separately for each number and address, with who agreed, how and when. Entries are added, never changed.

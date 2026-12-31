@@ -14,7 +14,10 @@ use Illuminate\Validation\Rule;
  */
 final class PersonSearch
 {
-    public const CATEGORIES = ['student', 'teacher', 'staff', 'associated', 'graduate'];
+    public const CATEGORIES = ['student', 'teacher', 'staff', 'associated', 'graduate', 'former'];
+
+    /** Not studying any more. */
+    public const ENDED = ['graduated', 'left'];
 
     public const STUDENT_STATUSES = ['active', 'suspended', 'graduated', 'left'];
 
@@ -68,10 +71,11 @@ final class PersonSearch
         if ($category || $place || $f('status')) {
             $sources = array_filter([
                 in_array($category, [null, 'student']) ? self::students($scope, $filters, $place) : null,
+                $category === 'former' ? self::students($scope, $filters, $place)->whereIn('s.status', self::ENDED) : null,
                 in_array($category, [null, 'teacher', 'staff']) ? self::filterAppointments($scope, 'employment_records', $place, $f('status'))
                     ->when($category, fn ($q, $v) => $q->where('kind', $v)) : null,
                 in_array($category, [null, 'associated']) ? self::filterAppointments($scope, 'person_associations', $place, $f('status')) : null,
-                in_array($category, [null, 'graduate']) ? self::graduates($scope, $filters, $place) : null,
+                in_array($category, [null, 'graduate', 'former']) ? self::graduates($scope, $filters, $place) : null,
             ]);
             $query->where(function (Builder $q) use ($sources) {
                 foreach ($sources as $source) {
@@ -80,7 +84,28 @@ final class PersonSearch
             });
         }
 
+        if ($category === 'former') {
+            // Somebody who graduated and now takes another course is a current student.
+            $query->whereNotIn('people.id', self::students($scope, [], [])->whereNotIn('s.status', self::ENDED));
+        }
+
         return $query;
+    }
+
+    /**
+     * The records behind one category, one row per record, for counting by department, year and so on.
+     * The person is joined as "p"; archived people are left out, as in the list.
+     */
+    public static function records(AccessScope $scope, string $category, array $filters = []): QueryBuilder
+    {
+        $place = array_filter(['department_id' => $filters['department'] ?? null, 'branch_id' => $filters['branch'] ?? null]);
+        $query = match ($category) {
+            'student' => self::students($scope, $filters, $place),
+            'graduate' => self::graduates($scope, $filters, $place),
+            default => self::filterAppointments($scope, 'employment_records', $place, $filters['status'] ?? null)->where('kind', $category),
+        };
+
+        return $query->join('people as p', 'p.id', '=', $category === 'student' ? 's.person_id' : 'person_id')->whereNull('p.deleted_at');
     }
 
     /** Enrolments joined to their student; $current keeps only the latest one of each student record. */

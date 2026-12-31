@@ -36,8 +36,8 @@ One Laravel application (a modular monolith). Business rules live in domain serv
 | Permissions | spatie/laravel-permission | 8.6.7 |
 | Spreadsheets | openspout/openspout, used directly | 4.33 |
 | Phone validation | giggsey/libphonenumber-for-php | 9.0.46 |
-| PDF | mPDF or headless Chromium | mPDF 8.3.2; choose after an Urdu Nastaliq rendering test |
-| Charts | Recharts | 3.11.3 |
+| PDF | The browser's own print window with a print layout | Urdu checked in Chromium; no PDF software to install or update on the server |
+| Charts | Own HTML and CSS bars and columns | Bars and columns are all that is needed, so no chart library |
 | Queue | Database driver first, Redis if volume requires | |
 
 The REST API starts with what is needed: webhooks, and read endpoints when a consumer exists. The admin interface uses Inertia routes and does not need a duplicate API.

@@ -18,6 +18,7 @@ use App\Http\Controllers\OrganisationController;
 use App\Http\Controllers\PeopleExportController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\PhotoController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SavedFilterController;
 use App\Http\Controllers\SegmentController;
@@ -162,6 +163,15 @@ Route::middleware('auth')->group(function () {
                 Route::get('/settings', [MessagingSettingsController::class, 'show'])->name('messaging.settings');
                 Route::post('/settings/{channel}/check', [MessagingSettingsController::class, 'check'])->whereIn('channel', ['whatsapp', 'email'])->middleware('throttle:10,1')->name('messaging.check');
             });
+        });
+
+        Route::middleware(['permission:'.Permissions::PEOPLE_VIEW, 'permission:'.Permissions::REPORTS_VIEW])->group(function () {
+            Route::get('/reports/people', [ReportController::class, 'people'])->name('reports.people');
+            Route::get('/reports/people/export', [ReportController::class, 'exportPeople'])->name('reports.people.export');
+        });
+        Route::middleware('permission:'.Permissions::CAMPAIGNS_MANAGE)->group(function () {
+            Route::get('/reports/campaigns', [ReportController::class, 'campaigns'])->name('reports.campaigns');
+            Route::get('/reports/campaigns/export', [ReportController::class, 'exportCampaigns'])->name('reports.campaigns.export');
         });
 
         Route::get('/users', [UserController::class, 'index'])->middleware('permission:'.Permissions::USERS_VIEW)->name('users.index');

@@ -36,7 +36,7 @@ export default function Mapping({ id, mapping, saved, label }: { id: number; map
             <Card title={t.mapTitle}>
                 <div className="grid gap-4 sm:grid-cols-3">
                     <Select label={t.fileHolds} value={kind} onChange={(e) => reload({ kind: e.target.value })}>
-                        {Object.entries(t.categories).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                        {Object.entries(t.categories).filter(([k]) => k !== 'former').map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                     </Select>
                     <Select label={t.sheet} value={sheet} onChange={(e) => router.get(`/imports/${id}`, { mapping: 1, kind, sheet: e.target.value })}>
                         {mapping.sheets.map((name, i) => <option key={i} value={i}>{name || i + 1}</option>)}

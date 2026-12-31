@@ -34,7 +34,7 @@ Reachable and audited; see [WEBSITE_BRAND_AUDIT.md](WEBSITE_BRAND_AUDIT.md). It 
 | R4 | WhatsApp needs business verification and template approval by Meta | Medium | Institution starts early; the mock driver keeps development moving |
 | R5 | Siblings share a guardian's number | Medium | Phone is never unique and never triggers a merge alone |
 | R6 | Urdu keyboard variants defeat search and duplicate checks | Medium | Normalised search columns |
-| R7 | Urdu rendering in PDF reports | Medium | Early rendering test before choosing the PDF engine |
+| R7 | Urdu rendering in PDF reports | Low | Solved in Phase 6: PDFs are made by the browser, which draws Urdu as on screen; checked in Chromium |
 | R8 | Shared hosting cannot run workers reliably | Medium | VPS |
 | R9 | Media Team or bulk export exposes contacts | High | Approved audiences, export permission, export log |
 | R10 | The GitHub repository is **public**, and sits in the `techy-fuel` account while the brief requires institutional control | High | Make it private before Phase 1; agree when to transfer it to an account the institution owns |
