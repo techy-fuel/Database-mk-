@@ -12,6 +12,7 @@ mkdir "$work/maahad"
 git archive HEAD | tar -x -C "$work/maahad"
 # The Urdu font is not in the repository because of its licence.
 if [ -f public/fonts/JameelNooriNastaleeq.woff2 ]; then
+    mkdir -p "$work/maahad/public/fonts"
     cp public/fonts/JameelNooriNastaleeq.woff2 "$work/maahad/public/fonts/"
 else
     echo "Note: without the Urdu heading font public/fonts/JameelNooriNastaleeq.woff2." >&2
