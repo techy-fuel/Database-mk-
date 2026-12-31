@@ -47,10 +47,10 @@ jobs:
       - run: php artisan test
       - name: Restore drill
         run: |
-          mysql -h127.0.0.1 -uroot -pci-only -e "CREATE DATABASE filled CHARACTER SET utf8mb4; CREATE DATABASE empty CHARACTER SET utf8mb4; GRANT ALL ON filled.* TO maahad; GRANT ALL ON empty.* TO maahad"
+          mysql -h127.0.0.1 -uroot -pci-only -e "CREATE DATABASE filled CHARACTER SET utf8mb4; CREATE DATABASE restored CHARACTER SET utf8mb4; GRANT ALL ON filled.* TO maahad; GRANT ALL ON restored.* TO maahad"
           export DB_DATABASE=filled
           php artisan migrate --seed --force
-          tests/restore-drill.sh empty
+          tests/restore-drill.sh restored
       - run: composer audit
       - run: npm audit --audit-level=high
       - run: shellcheck deploy/*.sh deploy/shared-hosting/*.sh tests/*.sh
