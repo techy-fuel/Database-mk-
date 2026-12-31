@@ -9,7 +9,7 @@
 | Six browser journeys in Chromium | All 131 checks passed |
 | Independent security review | 10 findings, 2 medium and 8 low, all closed |
 | Permission matrix | Every protected address is tested with and without its permission. A test now fails if a new address is not listed |
-| Known vulnerabilities (`composer audit`, `npm audit`) | None |
+| Known vulnerabilities (`composer audit`, `npm audit`) | None, after updating `cbor-php`, whose notice appeared the same day. Checked on every push from now on |
 
 **Load**, on Nginx and PHP-FPM with 20,200 invented people:
 

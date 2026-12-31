@@ -13,6 +13,7 @@
 - Accented spellings of an email address no longer give extra sign-in attempts, and response time no longer reveals which addresses have an account.
 - Logs and the list of failed tasks no longer keep names or numbers from database errors.
 - Two administrators can no longer switch each other off at the same moment.
+- `cbor-php`, a library behind the sign-in package, updated on the day a security notice about it appeared.
 
 **Fixed**
 
