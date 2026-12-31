@@ -83,7 +83,7 @@ git pull
 composer install --no-dev --optimize-autoloader
 npm ci && npm run build
 php artisan migrate --force
-php artisan db:seed --force     # adds new permissions, changes no existing role except Administration
+php artisan db:seed --force     # adds new permissions; changes made to roles are kept
 php artisan optimize
 php artisan queue:restart
 php artisan up

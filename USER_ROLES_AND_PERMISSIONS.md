@@ -29,7 +29,7 @@ Two things decide access:
 | `campaigns.approve` | Approve audiences (with `people.view`) and campaigns, opt-outs, channels | Yes | | |
 | `people.view-all` | Lift the scope limit | Yes | | |
 
-These are starting values. Administrators can change the last two roles and add new ones. On a system installed before Phase 5, tick `campaigns.manage` for the media team once under Roles: updates never change roles the institution may have adjusted.
+These are starting values. Administrators can change the last two roles and add new ones. An update grants a new starting permission once, when it first exists; later changes made by the institution are kept.
 
 ## Scope
 
