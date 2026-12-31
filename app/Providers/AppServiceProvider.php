@@ -11,6 +11,14 @@ use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        // On shared hosting the web folder lies apart from the application.
+        if (config('app.public_path')) {
+            $this->app->usePublicPath(config('app.public_path'));
+        }
+    }
+
     public function boot(): void
     {
         Model::shouldBeStrict(! $this->app->isProduction());

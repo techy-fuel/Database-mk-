@@ -24,8 +24,16 @@ final class ServerHealth
             'backup' => $time < now()->subHours(self::BACKUP_HOURS)->timestamp,
             'worker' => $stuck,
             'failed_jobs' => DB::table('failed_jobs')->exists(),
-            'disk' => disk_free_space(storage_path()) < 1024 ** 3,
+            'disk' => self::diskIsFull(),
         ]));
+    }
+
+    /** Shared hosting may switch this function off, and it knows nothing of the space bought. */
+    private static function diskIsFull(): bool
+    {
+        $free = function_exists('disk_free_space') ? @disk_free_space(storage_path()) : false;
+
+        return $free !== false && $free < 1024 ** 3;
     }
 
     /** Settings that must be right before real data is entered. @return list<string> */
